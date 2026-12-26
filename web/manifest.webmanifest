@@ -1,7 +1,7 @@
 {
   "name": "YanOS",
   "short_name": "YanOS",
-  "description": "Your files, music and apps in the browser. Drive and Music live in your Telegram.",
+  "description": "Your files, music and apps — one system on every screen. A drive and music player built on Telegram, and an App Store with nothing to install.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
@@ -9,13 +9,110 @@
   "background_color": "#eef0f6",
   "theme_color": "#eef0f6",
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Drive", "url": "/#drive", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Music", "url": "/#music", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+    {
+      "name": "Drive",
+      "url": "/#drive",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Music",
+      "url": "/#music",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "App Store",
+      "url": "/#apps",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "lang": "en",
+  "dir": "ltr",
+  "orientation": "any",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "categories": [
+    "productivity",
+    "utilities",
+    "music"
+  ],
+  "screenshots": [
+    {
+      "src": "/screens/phone-home.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Home: music, Drive and your app collection"
+    },
+    {
+      "src": "/screens/phone-apps.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "The App Store"
+    },
+    {
+      "src": "/screens/phone-music.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Music"
+    },
+    {
+      "src": "/screens/desktop-home.jpg",
+      "sizes": "1800x1125",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "YanOS on a computer"
+    },
+    {
+      "src": "/screens/desktop-apps.jpg",
+      "sizes": "1800x1125",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "The App Store on a computer"
+    }
   ]
 }

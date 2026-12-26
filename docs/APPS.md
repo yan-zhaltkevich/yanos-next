@@ -1,15 +1,15 @@
 # Making a YanOS app
 
 A YanOS app is a small website: an `index.html` and the files next to it, packed in a ZIP.
-Anyone signed in to YanOS can upload one, and it is open to everyone right away.
+Anyone signed in to YanOS can upload one, and it is in the App Store for everyone right away.
 
 ## The short version
 
 1. Make a website. Plain HTML, CSS and JavaScript work; so does anything that builds to static files (Vite, React, Svelte…).
 2. Use **relative paths**: `assets/app.js`, not `/assets/app.js`. The app is served from `/a/<id>/<version>/`, so a path
    that starts with `/` points outside it. The only absolute path that works is the SDK, `/_yanos/sdk.js`.
-3. Add a `yanos.json` (below) and, if you like, an `icon.png` or `icon.svg`.
-4. Zip the folder — `index.html` at the top of the ZIP or inside one folder — and upload it in YanOS → **Apps → Developer**.
+3. Add a `yanos.json` (below), an icon and, ideally, a few screenshots.
+4. Zip the folder — `index.html` at the top of the ZIP or inside one folder — and upload it in YanOS → **App Store → Developer**.
 5. To update, upload a new ZIP with the same `id` from the same account. Every upload gets a new address; the old files are removed.
 
 ## yanos.json
@@ -17,12 +17,14 @@ Anyone signed in to YanOS can upload one, and it is open to everyone right away.
 ```json
 {
   "id": "star-quest",
-  "name": { "en": "Star Quest", "ru": "Звёздный квест" },
-  "description": { "en": "A tiny space adventure", "ru": "Маленькое космическое приключение" },
+  "version": "1.2",
+  "name": { "en": "Star Quest", "de": "Sternenreise", "zh": "星际探索" },
+  "description": { "en": "A calm space puzzle: connect the stars into constellations." },
   "icon": "🌌",
   "color": "night",
   "category": "games",
   "needs": "phone",
+  "screenshots": ["shots/1.png", "shots/2.png", "shots/3.png"],
   "credits": { "by": "Your name", "license": "MIT", "source": "https://github.com/you/star-quest" }
 }
 ```
@@ -30,17 +32,29 @@ Anyone signed in to YanOS can upload one, and it is open to everyone right away.
 | Field | What it is |
 | --- | --- |
 | `id` | The app's address: Latin letters, digits and hyphens, 3–32 characters. First come, first served. |
-| `name` | Up to 60 characters. An object by language (`en`, `ru`) or one string for all. |
+| `version` | Optional: your own version label, up to 20 characters. Shown on the app's page in the Store. |
+| `name` | Up to 60 characters. An object by language — `en`, `ru`, `uk`, `pl`, `de`, `es`, `zh` — or one string for all. Missing languages fall back to English. |
 | `description` | Up to 300 characters, same shape as `name`. |
 | `icon` | An emoji, or leave it out and put `icon.png` / `icon.svg` / `icon.webp` next to `index.html`. |
 | `color` | The icon's background: `blue`, `violet`, `pink`, `orange`, `green`, `teal`, `red`, `indigo`, `slate`, `gold`, `lime`, `night`. |
 | `category` | `apps`, `create`, `work`, `dev`, `games` or `life`. |
-| `needs` | Optional: `"desktop"` or `"phone"` if the app only really works on one of them. |
-| `credits` | Optional: who made it, the licence, and an `https://` link to the source. Shown under *About this app*. |
+| `needs` | Optional: `"desktop"` or `"phone"` if the app only really works on one of them. The Store shows it as *Works on*. |
+| `screenshots` | Optional: up to 6 image paths inside the ZIP (PNG, JPEG, WebP, GIF or AVIF). Without them, the Store shows a live miniature of the app instead. |
+| `credits` | Optional: who made it, the licence, and an `https://` link to the source. Shown under *Information*. |
 
-Everything here can also be filled in or changed in the upload form.
+The name, description, icon, colour and category can also be filled in or changed in the upload form.
 
-**Limits:** 40 MB per app, 25 MB per file, 600 files.
+**Limits:** 40 MB per app, 25 MB per file, 600 files. Up to 8 uploads a day per account.
+
+## How your app appears in the Store
+
+- **The app's page** shows the icon, name and author, *Open*, *Add to collection* and *Open full screen*, then the category,
+  your version, the size and where it works, the screenshots (or a live miniature), the description and the credits.
+- **My collection.** People add apps to their collection; it sits at the top of Home and of the Store, on all their devices.
+- **Featured.** The owner can feature an app; featured apps get a large banner at the top of the Store.
+- **The live miniature** loads your app with `?preview=1` in the address and answers SDK calls as for a guest, so nothing
+  is saved. If your app does something on start (sound, a timer), you can skip it when `preview=1` is set.
+- **Full screen.** Any app can be opened full screen; the person leaves it with the small button in the corner or Esc.
 
 ## The SDK
 
@@ -48,16 +62,12 @@ Everything here can also be filled in or changed in the upload form.
 <script src="/_yanos/sdk.js"></script>
 <script type="module">
   const { user, lang, theme, inYanOS } = await YanOS.ready();
-  document.documentElement.lang = lang;            // "en" or "ru"
+  document.documentElement.lang = lang;            // "en", "ru", "uk", "pl", "de", "es" or "zh"
   document.body.classList.toggle("dark", theme === "dark");
   YanOS.on("theme", (t) => document.body.classList.toggle("dark", t === "dark"));
 
   const save = (await YanOS.storage.get("save")) ?? { level: 1 };
   await YanOS.storage.set("save", { ...save, level: save.level + 1 });
-
-  const { best } = await YanOS.scores.submit("main", 4200);          // higher is better
-  const { top } = await YanOS.scores.top("main");                   // [{ name, score }, …]
-  await YanOS.scores.submit("speedrun", 61.4, { lower: true });      // lower is better
 
   YanOS.haptic("light");   // "light" | "medium" | "heavy" — a short vibration where the device has one
   YanOS.close();           // closes the app's box
@@ -68,9 +78,7 @@ Everything here can also be filled in or changed in the upload form.
 | --- | --- |
 | `YanOS.ready()` | `{ user: { name, lang }, lang, theme, inYanOS }`. `user.name` is the first name, or `"Guest"`. |
 | `YanOS.lang`, `YanOS.theme` | The same, available at once (from the address, before `ready()`). |
-| `YanOS.storage.get(key)` / `set(key, value)` | Data kept for this person and this app. Any JSON value up to 256 KB, up to 500 keys; `set(key, null)` deletes. Signed in: kept on the YanOS server and follows the person between devices. Not signed in: kept in the browser. |
-| `YanOS.scores.submit(board, score, { lower })` | Records the person's best on a leaderboard; returns `{ best }`. |
-| `YanOS.scores.top(board, { lower })` | The leaderboard: `{ top: [{ name, score }] }`. Empty when not signed in. |
+| `YanOS.storage.get(key)` / `set(key, value)` | Data kept for this person and this app. Any JSON value up to 256 KB, up to 500 keys; `set(key, null)` deletes. Kept on the YanOS server, so it follows the person between devices. |
 | `YanOS.on("theme", fn)` | Called when the person switches between light and dark. |
 | `YanOS.haptic(kind)`, `YanOS.close()` | A vibration; close the app. |
 
@@ -90,5 +98,5 @@ The language and theme also arrive in the address as `?lang=` and `?theme=`.
 
 ## Rules
 
-Apps are open to everyone the moment they are uploaded, so the owner can hide or delete any app. Please don't upload
+Apps are open to everyone the moment they are uploaded, so the owner can hide, limit or delete any app. Please don't upload
 anything that collects passwords or payment details, pretends to be someone else, or that you have no right to share.

@@ -11,7 +11,6 @@ import { typeOf } from "./types.js";
 const SDK = `// YanOS SDK. Add to index.html:  <script src="/_yanos/sdk.js"></script>
 //   const { user, theme, lang } = await YanOS.ready();
 //   await YanOS.storage.set("progress", { level: 3 });  const p = await YanOS.storage.get("progress");
-//   await YanOS.scores.submit("main", 1200);            const { top } = await YanOS.scores.top("main");
 //   YanOS.haptic("light");  YanOS.close();  YanOS.on("theme", (t) => …);
 // In YanOS the data is kept per person on the YanOS server; opened on its own it uses localStorage.
 (function () {
@@ -52,11 +51,6 @@ const SDK = `// YanOS SDK. Add to index.html:  <script src="/_yanos/sdk.js"></sc
     storage: {
       get: (key) => inYanOS ? call("storage.get", { key }) : Promise.resolve(local.get(key)),
       set: (key, value) => inYanOS ? call("storage.set", { key, value }) : Promise.resolve(local.set(key, value)),
-    },
-    scores: {
-      submit: (board, score, opts = {}) => inYanOS ? call("scores.submit", { board, score, lower: !!opts.lower })
-        : Promise.resolve({ best: Math[opts.lower ? "min" : "max"](score, local.get("best:" + board) ?? score) }).then((r) => { local.set("best:" + board, r.best); return r; }),
-      top: (board, opts = {}) => inYanOS ? call("scores.top", { board, lower: !!opts.lower }) : Promise.resolve({ top: [] }),
     },
     on: (name, f) => { (handlers[name] = handlers[name] || []).push(f); },
     haptic: (kind = "light") => { if (inYanOS) window.parent.postMessage({ yanos: "sdk", id: 0, method: "haptic", args: { kind } }, "*"); },

@@ -73,8 +73,27 @@ CREATE TABLE IF NOT EXISTS apps (
   audience TEXT,                        -- NULL = everyone; JSON {"tg": [ids], "uid": [uids]} = only these people
   hidden   INTEGER NOT NULL DEFAULT 0,
   created  INTEGER NOT NULL,
-  updated  INTEGER NOT NULL
+  updated  INTEGER NOT NULL,
+  featured INTEGER NOT NULL DEFAULT 0,  -- picked by admin+ for the top of the App Store
+  shots    TEXT,                        -- JSON ["shots/1.png", ...]: screenshots inside the app
+  app_version TEXT                      -- the author's own version, from yanos.json
 );
+
+-- The apps a person added to their collection (shown first in the App Store and on Home).
+CREATE TABLE IF NOT EXISTS collection (
+  uid   TEXT NOT NULL,
+  slug  TEXT NOT NULL,
+  added INTEGER NOT NULL,
+  PRIMARY KEY (uid, slug)
+);
+
+-- App uploads, to keep any one person from using up the day's storage writes.
+CREATE TABLE IF NOT EXISTS upload_log (
+  uid   TEXT NOT NULL,
+  ts    INTEGER NOT NULL,
+  files INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS upload_log_by_uid ON upload_log (uid, ts);
 
 -- YanOS.storage for apps, per person and app.
 CREATE TABLE IF NOT EXISTS app_data (
@@ -85,13 +104,3 @@ CREATE TABLE IF NOT EXISTS app_data (
   PRIMARY KEY (uid, app, key)
 );
 
--- YanOS.scores for games.
-CREATE TABLE IF NOT EXISTS scores (
-  app   TEXT NOT NULL,
-  board TEXT NOT NULL,
-  uid   TEXT NOT NULL,
-  name  TEXT,
-  score REAL NOT NULL,
-  ts    INTEGER NOT NULL,
-  PRIMARY KEY (app, board, uid)
-);
