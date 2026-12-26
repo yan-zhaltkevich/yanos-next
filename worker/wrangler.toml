@@ -1,0 +1,22 @@
+# YanOS API: sign-in check, Drive and Music through Telegram, apps, admin+.
+# Secrets (not here): npx wrangler secret put BOT_TOKEN | TG_SECRET | URL_SECRET | OWNER_TG
+name = "yanos-api"
+main = "src/api.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[vars]
+FIREBASE_PROJECT = "yanos-app"
+APP_URL = "https://yanos-app.web.app"
+APP_ORIGINS = "https://yanos-app.web.app,https://yanos-app.firebaseapp.com,http://localhost:8751"
+BOT_USERNAME = "yan_os_bot"
+APPS_ORIGIN = "https://yanos-apps.yanos.workers.dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "yanos"
+database_id = "d863f856-9566-469c-8e9e-d1b2e8bcaec8"
+
+[[kv_namespaces]]
+binding = "FILES"
+id = "d49a42ad44f74ec39ff86d8b2886c44c"

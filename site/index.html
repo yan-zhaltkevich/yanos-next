@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>YanOS — your files, music and apps in one calm place</title>
+<meta name="description" content="YanOS is a light web OS: a drive and a music player that keep your files in your own Telegram, and apps anyone can upload, each running in its own sealed box. Free and open source.">
+<meta name="theme-color" content="#eef0f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07080c" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="YanOS">
+<meta property="og:description" content="Your files, music and apps in one calm place. Drive and Music live in your Telegram.">
+<meta property="og:image" content="https://yanos-os.web.app/img/desktop-home-en.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="tg" viewBox="0 0 24 24"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l12-9"/></symbol>
+  <symbol id="music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+  <symbol id="box" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="3"/><path d="M11 18.5h2"/></symbol>
+  <symbol id="github" viewBox="0 0 24 24"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.4a3 3 0 0 0-.8-2.3c2.7-.3 5.5-1.3 5.5-6a4.7 4.7 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.5 2.6 5.5 2.9 5.5 2.9a4.3 4.3 0 0 0-.1 3.2A4.7 4.7 0 0 0 4 9.3c0 4.6 2.8 5.7 5.5 6a3 3 0 0 0-.8 2.3V21"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 4 5.7 4 9s-1.4 6.3-4 9c-2.6-2.7-4-5.7-4-9s1.4-6.3 4-9z"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17.5 18z"/></symbol>
+  <symbol id="send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></symbol>
+  <symbol id="google" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12h7M16.5 7.5A6.4 6.4 0 1 0 18.4 13"/></symbol>
+</svg>
+
+<header class="top"><div class="in glass">
+  <a class="logo" href="/"><img src="/img/icon.svg" alt="" width="32" height="32">YanOS</a>
+  <nav>
+    <a href="#drive"><span data-l="en">Drive</span><span data-l="ru">Диск</span></a>
+    <a href="#apps"><span data-l="en">Apps</span><span data-l="ru">Приложения</span></a>
+    <a href="#developers"><span data-l="en">Developers</span><span data-l="ru">Разработчикам</span></a>
+    <a href="#faq">FAQ</a>
+    <a href="https://github.com/yan-zhaltkevich/yanos-next">GitHub</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language"><button data-set="en">EN</button><button data-set="ru">RU</button></div>
+  <a class="btn pri sm" href="https://yanos-app.web.app"><span data-l="en">Open YanOS</span><span data-l="ru">Открыть YanOS</span></a>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <div class="kicker glass"><svg class="i" style="width:18px;height:18px"><use href="#tg"/></svg><span data-l="en">YanOS 2 · new: your drive lives in your Telegram</span><span data-l="ru">YanOS 2 · новое: ваш Диск живёт в вашем Telegram</span></div>
+    <h1><span data-l="en">Your files, music and apps — <em>in one calm place</em></span><span data-l="ru">Файлы, музыка и приложения — <em>в одном спокойном месте</em></span></h1>
+    <p class="lead"><span data-l="en">YanOS is a light web OS. Sign in with Google, link Telegram, and your drive and music are with you on every phone and computer. Free, open source, nothing to install.</span><span data-l="ru">YanOS — лёгкая веб-ОС. Войдите через Google, подключите Telegram — и Диск с музыкой с вами на любом телефоне и компьютере. Бесплатно, с открытым кодом, ничего не нужно устанавливать.</span></p>
+    <div class="cta">
+      <a class="btn pri" href="https://yanos-app.web.app"><span data-l="en">Open YanOS</span><span data-l="ru">Открыть YanOS</span></a>
+      <a class="btn glass" href="https://github.com/yan-zhaltkevich/yanos-next"><svg class="i" style="width:20px;height:20px"><use href="#github"/></svg><span data-l="en">Source on GitHub</span><span data-l="ru">Код на GitHub</span></a>
+    </div>
+    <p class="note"><span data-l="en">Works in any modern browser · installs on the home screen</span><span data-l="ru">Работает в любом современном браузере · ставится на главный экран</span></p>
+    <div class="shots">
+      <img class="desk" data-l="en" src="/img/desktop-home-en.jpg" alt="YanOS on a computer: the home screen with music, Drive and apps" width="1800" height="1125">
+      <img class="desk" data-l="ru" src="/img/desktop-home-ru.jpg" alt="YanOS на компьютере: главный экран с музыкой, Диском и приложениями" width="1800" height="1125" loading="lazy">
+      <img class="phone" data-l="en" src="/img/phone-music-en.jpg" alt="YanOS on a phone: the music player" width="780" height="1688">
+      <img class="phone" data-l="ru" src="/img/phone-music-ru.jpg" alt="YanOS на телефоне: музыкальный плеер" width="780" height="1688" loading="lazy">
+    </div>
+  </div>
+
+  <section id="drive">
+    <div class="split">
+      <div>
+        <p class="cap"><span data-l="en">Drive and Music</span><span data-l="ru">Диск и Музыка</span></p>
+        <h2><span data-l="en">A drive that lives in your own Telegram</span><span data-l="ru">Диск, который живёт в вашем Telegram</span></h2>
+        <p class="sub"><span data-l="en">Your files and songs are kept in your private chat with the YanOS bot. YanOS shows them as a real drive — folders, search, previews — and plays your music.</span><span data-l="ru">Файлы и песни хранятся в вашем личном чате с ботом YanOS. А YanOS показывает их как настоящий диск — папки, поиск, просмотр — и играет вашу музыку.</span></p>
+        <ul class="points">
+          <li><span class="dot"><svg class="i"><use href="#send"/></svg></span><div><b data-l="en">Send the bot anything</b><b data-l="ru">Присылайте боту что угодно</b><span data-l="en">A file, a photo or a song sent to @yan_os_bot shows up in Drive or Music right away — any size.</span><span data-l="ru">Файл, фото или песня, отправленные @yan_os_bot, сразу появляются в Диске или Музыке — любого размера.</span></div></li>
+          <li><span class="dot"><svg class="i"><use href="#cloud"/></svg></span><div><b data-l="en">No storage plan to buy</b><b data-l="ru">Не нужно покупать место</b><span data-l="en">Telegram keeps the files. YanOS keeps only their names and folders.</span><span data-l="ru">Файлы хранит Telegram. YanOS хранит только их названия и папки.</span></div></li>
+          <li><span class="dot"><svg class="i"><use href="#play"/></svg></span><div><b data-l="en">Music with lock-screen controls</b><b data-l="ru">Музыка с управлением с экрана блокировки</b><span data-l="en">Shuffle, repeat, a mini player that follows you between screens.</span><span data-l="ru">Перемешивание, повтор и мини-плеер, который идёт с вами по экранам.</span></div></li>
+          <li><span class="dot"><svg class="i"><use href="#lock"/></svg></span><div><b data-l="en">Only you see your files</b><b data-l="ru">Ваши файлы видите только вы</b><span data-l="en">Every request is checked on the server against your account; download links are signed and expire.</span><span data-l="ru">Каждый запрос сервер проверяет по вашему аккаунту; ссылки на скачивание подписаны и истекают.</span></div></li>
+        </ul>
+      </div>
+      <div class="phones">
+        <img data-l="en" src="/img/phone-drive-en.jpg" alt="Drive on a phone" width="780" height="1688" loading="lazy"><img data-l="en" src="/img/phone-telegram-en.jpg" alt="Linking Telegram" width="780" height="1688" loading="lazy">
+        <img data-l="ru" src="/img/phone-drive-ru.jpg" alt="Диск на телефоне" width="780" height="1688" loading="lazy"><img data-l="ru" src="/img/phone-telegram-ru.jpg" alt="Подключение Telegram" width="780" height="1688" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <section id="apps">
+    <p class="cap"><span data-l="en">Apps</span><span data-l="ru">Приложения</span></p>
+    <h2><span data-l="en">Apps anyone can upload. Each in its own sealed box.</span><span data-l="ru">Приложения, которые может загрузить любой. Каждое — в своей «коробке».</span></h2>
+    <p class="sub"><span data-l="en">An app is a small website in a ZIP. Upload it and it is open to everyone at once. It runs on a separate address, away from YanOS, so it can never see your files or your account.</span><span data-l="ru">Приложение — это маленький сайт в ZIP. Загрузите его — и оно сразу доступно всем. Оно работает на отдельном адресе, вдали от YanOS, поэтому никогда не видит ваши файлы и ваш аккаунт.</span></p>
+    <div class="grid">
+      <div class="card glass"><div class="badge g-orange"><svg class="i"><use href="#upload"/></svg></div><h3 data-l="en">Upload, and it's live</h3><h3 data-l="ru">Загрузили — и оно уже работает</h3><p data-l="en">No review queue. The Developer screen unpacks your ZIP right in the browser and publishes it.</p><p data-l="ru">Без очереди на проверку. Экран «Разработчик» распаковывает ZIP прямо в браузере и публикует его.</p></div>
+      <div class="card glass"><div class="badge g-violet"><svg class="i"><use href="#box"/></svg></div><h3 data-l="en">A box per app</h3><h3 data-l="ru">Своя коробка у каждого</h3><p data-l="en">Apps live on a separate address, away from YanOS, with a random path for every version. What they save through YanOS is kept per person, per app.</p><p data-l="ru">Приложения живут на отдельном адресе, вдали от YanOS, у каждой версии — случайный путь. То, что они сохраняют через YanOS, хранится отдельно для каждого человека и приложения.</p></div>
+      <div class="card glass"><div class="badge g-blue"><svg class="i"><use href="#code"/></svg></div><h3 data-l="en">A tiny SDK</h3><h3 data-l="ru">Маленький SDK</h3><p data-l="en">Language, light or dark theme, saved data and leaderboards — a few lines of JavaScript.</p><p data-l="ru">Язык, светлая или тёмная тема, сохранения и таблицы рекордов — несколько строк на JavaScript.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="split rev">
+      <div>
+        <p class="cap"><span data-l="en">Made to feel calm</span><span data-l="ru">Спокойный дизайн</span></p>
+        <h2><span data-l="en">Glass, big titles, everything in thumb reach</span><span data-l="ru">Стекло, крупные заголовки, всё под большим пальцем</span></h2>
+        <p class="sub"><span data-l="en">A floating bar on the phone, a side rail on the computer. Light by default, dark when you want it, five accent colours, English and Russian.</span><span data-l="ru">Плавающая панель на телефоне, боковая — на компьютере. Светлая тема по умолчанию, тёмная — когда захочется, пять цветов акцента, русский и английский.</span></p>
+        <ul class="points">
+          <li><span class="dot"><svg class="i"><use href="#phone"/></svg></span><div><b data-l="en">Installs like an app</b><b data-l="ru">Ставится как приложение</b><span data-l="en">Add it to the home screen or the Dock; it opens full screen and works offline for the parts that can.</span><span data-l="ru">Добавьте на главный экран или в Dock — откроется на весь экран и без сети покажет всё, что может.</span></div></li>
+          <li><span class="dot"><svg class="i"><use href="#moon"/></svg></span><div><b data-l="en">Light, dark or like your system</b><b data-l="ru">Светлая, тёмная или как в системе</b><span data-l="en">Apps get the theme too, so they match.</span><span data-l="ru">Приложения тоже получают тему и выглядят в тон.</span></div></li>
+        </ul>
+      </div>
+      <div>
+        <img class="wide-shot" data-l="en" src="/img/desktop-music-dark-en.jpg" alt="YanOS in the dark theme: the music player" width="1800" height="1125" loading="lazy">
+        <img class="wide-shot" data-l="ru" src="/img/desktop-music-dark-ru.jpg" alt="YanOS в тёмной теме: музыкальный плеер" width="1800" height="1125" loading="lazy">
+      </div>
+    </div>
+    <div class="gallery" style="margin-top:50px">
+      <img data-l="en" src="/img/phone-home-en.jpg" alt="Home" width="780" height="1688" loading="lazy"><img data-l="en" src="/img/phone-apps-dark-en.jpg" alt="Apps, dark theme" width="780" height="1688" loading="lazy"><img data-l="en" src="/img/phone-settings-en.jpg" alt="Settings" width="780" height="1688" loading="lazy"><img data-l="en" src="/img/phone-music-en.jpg" alt="Music" width="780" height="1688" loading="lazy"><img data-l="en" src="/img/phone-drive-en.jpg" alt="Drive" width="780" height="1688" loading="lazy">
+      <img data-l="ru" src="/img/phone-home-ru.jpg" alt="Главная" width="780" height="1688" loading="lazy"><img data-l="ru" src="/img/phone-apps-dark-ru.jpg" alt="Приложения, тёмная тема" width="780" height="1688" loading="lazy"><img data-l="ru" src="/img/phone-settings-ru.jpg" alt="Настройки" width="780" height="1688" loading="lazy"><img data-l="ru" src="/img/phone-music-ru.jpg" alt="Музыка" width="780" height="1688" loading="lazy"><img data-l="ru" src="/img/phone-drive-ru.jpg" alt="Диск" width="780" height="1688" loading="lazy">
+    </div>
+  </section>
+
+  <section>
+    <p class="cap"><span data-l="en">Start in a minute</span><span data-l="ru">Начать — за минуту</span></p>
+    <h2><span data-l="en">Three steps</span><span data-l="ru">Три шага</span></h2>
+    <div class="steps" style="margin-top:34px">
+      <div class="card glass"><h3 data-l="en">Sign in with Google</h3><h3 data-l="ru">Войдите через Google</h3><p data-l="en">That's your YanOS account: apps, your uploads and settings on every device.</p><p data-l="ru">Это ваш аккаунт YanOS: приложения, загрузки и настройки на всех устройствах.</p></div>
+      <div class="card glass"><h3 data-l="en">Link Telegram</h3><h3 data-l="ru">Подключите Telegram</h3><p data-l="en">One tap opens the bot; press Start and Drive and Music turn on. You can skip this — apps work without it.</p><p data-l="ru">Одно нажатие открывает бота: нажмите «Старт» — и Диск с Музыкой включатся. Можно пропустить — приложения работают и так.</p></div>
+      <div class="card glass"><h3 data-l="en">Fill it up</h3><h3 data-l="ru">Наполняйте</h3><p data-l="en">Upload from the browser, or simply send things to the bot from any Telegram app.</p><p data-l="ru">Загружайте из браузера или просто отправляйте файлы боту из любого Telegram.</p></div>
+    </div>
+  </section>
+
+  <section id="developers">
+    <div class="split">
+      <div>
+        <p class="cap"><span data-l="en">For developers</span><span data-l="ru">Разработчикам</span></p>
+        <h2><span data-l="en">If it's a website, it's a YanOS app</span><span data-l="ru">Если это сайт — это приложение YanOS</span></h2>
+        <p class="sub"><span data-l="en">Plain HTML, CSS and JavaScript, any framework, no build step required. Add a yanos.json for the name and icon, zip it, upload it from the Developer screen. Same id, new ZIP — that's an update.</span><span data-l="ru">Обычные HTML, CSS и JavaScript, любой фреймворк, сборка не обязательна. Добавьте yanos.json с названием и иконкой, упакуйте в ZIP и загрузите на экране «Разработчик». Тот же id и новый ZIP — это обновление.</span></p>
+        <div class="cta" style="justify-content:flex-start">
+          <a class="btn pri" href="https://github.com/yan-zhaltkevich/yanos-next/blob/main/docs/APPS.md"><span data-l="en">Read the guide</span><span data-l="ru">Читать инструкцию</span></a>
+          <a class="btn glass" href="https://yanos-app.web.app/#dev"><span data-l="en">Open Developer</span><span data-l="ru">Открыть «Разработчик»</span></a>
+        </div>
+      </div>
+      <pre><span class="c">&lt;!-- index.html --&gt;</span>
+&lt;script src=<span class="s">"/_yanos/sdk.js"</span>&gt;&lt;/script&gt;
+&lt;script type=<span class="s">"module"</span>&gt;
+  <span class="k">const</span> { user, lang, theme } = <span class="k">await</span> YanOS.ready();
+  <span class="k">const</span> save = <span class="k">await</span> YanOS.storage.get(<span class="s">"save"</span>);
+  <span class="k">await</span> YanOS.storage.set(<span class="s">"save"</span>, { level: 3 });
+  <span class="k">await</span> YanOS.scores.submit(<span class="s">"main"</span>, 4200);
+  YanOS.on(<span class="s">"theme"</span>, (t) =&gt; document.body.className = t);
+&lt;/script&gt;
+
+<span class="c">// yanos.json</span>
+{ <span class="s">"id"</span>: <span class="s">"my-game"</span>, <span class="s">"icon"</span>: <span class="s">"🚀"</span>, <span class="s">"category"</span>: <span class="s">"games"</span>,
+  <span class="s">"name"</span>: { <span class="s">"en"</span>: <span class="s">"My game"</span>, <span class="s">"ru"</span>: <span class="s">"Моя игра"</span> } }</pre>
+    </div>
+  </section>
+
+  <section id="open">
+    <div class="grid">
+      <div class="card glass"><div class="badge g-slate"><svg class="i"><use href="#github"/></svg></div><h3 data-l="en">Open source, MIT</h3><h3 data-l="ru">Открытый код, MIT</h3><p data-l="en">The whole thing — the app, the server and this site — is on GitHub. Ideas, bug reports and pull requests are welcome.</p><p data-l="ru">Всё целиком — приложение, сервер и этот сайт — на GitHub. Идеи, сообщения об ошибках и pull request'ы приветствуются.</p></div>
+      <div class="card glass"><div class="badge g-green"><svg class="i"><use href="#shield"/></svg></div><h3 data-l="en">Safe by design, not by secrecy</h3><h3 data-l="ru">Безопасность — в устройстве, а не в секретности</h3><p data-l="en">Every check happens on the server, secrets live only in its settings, and apps can't reach your data. Reading the code doesn't open anything.</p><p data-l="ru">Все проверки — на сервере, секреты — только в его настройках, а приложения не могут добраться до ваших данных. Чтение кода ничего не открывает.</p></div>
+      <div class="card glass"><div class="badge g-night"><svg class="i"><use href="#globe"/></svg></div><h3 data-l="en">Runs on free tiers</h3><h3 data-l="ru">Работает на бесплатных тарифах</h3><p data-l="en">Firebase for the pages and Google sign-in, Cloudflare Workers for the server. No machine to keep running.</p><p data-l="ru">Firebase — для страниц и входа через Google, Cloudflare Workers — для сервера. Никакого компьютера, который нужно держать включённым.</p></div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <p class="cap">FAQ</p>
+    <h2><span data-l="en">Good to know</span><span data-l="ru">Полезно знать</span></h2>
+    <div style="margin-top:30px">
+      <details class="glass"><summary><span data-l="en">Is there a file size limit?</span><span data-l="ru">Есть ли ограничение на размер файла?</span></summary>
+        <p data-l="en">Telegram sets two limits for bots: a website can upload files up to 50 MB and open files up to 20 MB. Anything bigger — up to 2 GB — you send to the bot in Telegram; it appears in Drive, and YanOS can send it back to your Telegram chat to open there.</p>
+        <p data-l="ru">Telegram ставит ботам два ограничения: сайт может загрузить файл до 50 МБ и открыть файл до 20 МБ. Всё, что больше — до 2 ГБ, — отправляйте боту в Telegram: файл появится в Диске, а YanOS сможет прислать его обратно в ваш чат, чтобы открыть там.</p></details>
+      <details class="glass"><summary><span data-l="en">Do I need Telegram?</span><span data-l="ru">Обязательно ли нужен Telegram?</span></summary>
+        <p data-l="en">Only for Drive and Music. Apps, settings and uploading your own apps work with just a Google account.</p>
+        <p data-l="ru">Только для Диска и Музыки. Приложения, настройки и загрузка своих приложений работают с одним аккаунтом Google.</p></details>
+      <details class="glass"><summary><span data-l="en">I used YanOS 1. Where are my files?</span><span data-l="ru">Я пользовался YanOS 1. Где мои файлы?</span></summary>
+        <p data-l="en">Sign in with Google and link the same Telegram account you used before. Your old Drive and Music move over by themselves the moment you link it.</p>
+        <p data-l="ru">Войдите через Google и подключите тот же Telegram, что и раньше. Старые Диск и Музыка перенесутся сами в момент подключения.</p></details>
+      <details class="glass"><summary><span data-l="en">What happens if I delete the chat with the bot?</span><span data-l="ru">Что будет, если удалить чат с ботом?</span></summary>
+        <p data-l="en">YanOS keeps a reference to each file on Telegram's servers, so Drive goes on working. Still, the chat is your own copy of everything — it's best to keep it. Deleting a file in YanOS removes it from Drive; an older message may stay in the chat, and you can delete it there.</p>
+        <p data-l="ru">YanOS хранит ссылку на каждый файл на серверах Telegram, поэтому Диск продолжит работать. Но чат — это ваша собственная копия всего, его лучше сохранить. Удаление файла в YanOS убирает его из Диска; старое сообщение может остаться в чате — его можно удалить там.</p></details>
+      <details class="glass"><summary><span data-l="en">Can an app read my files?</span><span data-l="ru">Может ли приложение прочитать мои файлы?</span></summary>
+        <p data-l="en">No. Apps run on a different address in a sandboxed frame. They only get your first name, the language and the theme, and can keep their own small data for you.</p>
+        <p data-l="ru">Нет. Приложения работают на другом адресе в изолированной рамке. Они получают только ваше имя, язык и тему и могут хранить для вас свои небольшие данные.</p></details>
+      <details class="glass"><summary><span data-l="en">Where did the first YanOS go?</span><span data-l="ru">Куда делась первая YanOS?</span></summary>
+        <p data-l="en">YanOS 1 ran on a Raspberry Pi in 2026. It is retired, and its code is archived on GitHub as yanos-legacy.</p>
+        <p data-l="ru">YanOS 1 работала на Raspberry Pi в 2026 году. Она на пенсии, а её код лежит в архиве на GitHub — yanos-legacy.</p></details>
+    </div>
+  </section>
+
+  <div class="final glass">
+    <h2><span data-l="en">Your corner of the internet</span><span data-l="ru">Ваш уголок интернета</span></h2>
+    <p class="sub"><span data-l="en">Free, open, and ready on every device you own.</span><span data-l="ru">Бесплатно, открыто и готово на всех ваших устройствах.</span></p>
+    <div class="cta"><a class="btn pri" href="https://yanos-app.web.app"><span data-l="en">Open YanOS</span><span data-l="ru">Открыть YanOS</span></a></div>
+  </div>
+
+  <footer>
+    <span>YanOS 2 · MIT</span>
+    <div class="links">
+      <a href="https://github.com/yan-zhaltkevich/yanos-next">GitHub</a>
+      <a href="https://github.com/yan-zhaltkevich/yanos-next/issues/new/choose"><span data-l="en">Suggest an improvement</span><span data-l="ru">Предложить улучшение</span></a>
+      <a href="https://github.com/yan-zhaltkevich/yanos-next/blob/main/SECURITY.md"><span data-l="en">Security</span><span data-l="ru">Безопасность</span></a>
+      <a href="https://github.com/yan-zhaltkevich/yanos-legacy">YanOS 1</a>
+    </div>
+  </footer>
+</main>
+</body>
+</html>

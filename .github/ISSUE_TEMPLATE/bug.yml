@@ -1,0 +1,11 @@
+name: Something doesn't work
+description: Tell us about a bug in YanOS.
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: What happened, description: "What you did, what you expected, and what happened instead." }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Device and browser, placeholder: "iPhone 15, Safari / Windows 11, Chrome 131" }
+  - type: textarea
+    attributes: { label: Screenshots, description: "If they help. Please keep personal data out of them." }

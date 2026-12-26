@@ -1,0 +1,7 @@
+{
+  "projects": { "default": "yanos-app" },
+  "targets": {
+    "yanos-app": { "hosting": { "app": ["yanos-app"] } },
+    "yanos-os": { "hosting": { "site": ["yanos-os"] } }
+  }
+}

@@ -1,0 +1,11 @@
+node_modules/
+.wrangler/
+.firebase/
+.claude/
+.DS_Store
+*.log
+*.sql
+!worker/schema.sql
+.dev.vars
+.env*
+prototype/

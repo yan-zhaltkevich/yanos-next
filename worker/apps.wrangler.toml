@@ -1,0 +1,9 @@
+# YanOS apps: serves uploaded apps from KV on an address of their own.
+name = "yanos-apps"
+main = "src/apps.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "FILES"
+id = "d49a42ad44f74ec39ff86d8b2886c44c"
