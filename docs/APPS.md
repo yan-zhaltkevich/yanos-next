@@ -9,7 +9,7 @@ Anyone signed in to YanOS can upload one, and it is in the App Store for everyon
 2. Use **relative paths**: `assets/app.js`, not `/assets/app.js`. The app is served from `/a/<id>/<version>/`, so a path
    that starts with `/` points outside it. The only absolute path that works is the SDK, `/_yanos/sdk.js`.
 3. Add a `yanos.json` (below), an icon and, ideally, a few screenshots.
-4. Zip the folder — `index.html` at the top of the ZIP or inside one folder — and upload it in YanOS → **App Store → Developer**.
+4. Zip the folder (with `index.html` at the top of the ZIP or inside one folder) and upload it in YanOS → **App Store → Developer**.
 5. To update, upload a new ZIP with the same `id` from the same account. Every upload gets a new address; the old files are removed.
 
 ## yanos.json
@@ -31,9 +31,9 @@ Anyone signed in to YanOS can upload one, and it is in the App Store for everyon
 
 | Field | What it is |
 | --- | --- |
-| `id` | The app's address: Latin letters, digits and hyphens, 3–32 characters. First come, first served. |
+| `id` | The app's address: Latin letters, digits and hyphens, 3 to 32 characters. First come, first served. |
 | `version` | Optional: your own version label, up to 20 characters. Shown on the app's page in the Store. |
-| `name` | Up to 60 characters. An object by language — `en`, `ru`, `uk`, `pl`, `de`, `es`, `zh` — or one string for all. Missing languages fall back to English. |
+| `name` | Up to 60 characters. An object by language (`en`, `ru`, `uk`, `pl`, `de`, `es`, `zh`) or one string for all. Missing languages fall back to English. |
 | `description` | Up to 300 characters, same shape as `name`. |
 | `icon` | An emoji, or leave it out and put `icon.png` / `icon.svg` / `icon.webp` next to `index.html`. |
 | `color` | The icon's background: `blue`, `violet`, `pink`, `orange`, `green`, `teal`, `red`, `indigo`, `slate`, `gold`, `lime`, `night`. |
@@ -69,7 +69,7 @@ The name, description, icon, colour and category can also be filled in or change
   const save = (await YanOS.storage.get("save")) ?? { level: 1 };
   await YanOS.storage.set("save", { ...save, level: save.level + 1 });
 
-  YanOS.haptic("light");   // "light" | "medium" | "heavy" — a short vibration where the device has one
+  YanOS.haptic("light");   // "light" | "medium" | "heavy": a short vibration where the device has one
   YanOS.close();           // closes the app's box
 </script>
 ```
@@ -88,13 +88,13 @@ The language and theme also arrive in the address as `?lang=` and `?theme=`.
 ## The box your app runs in
 
 - Apps are served from `https://yanos-apps.yanos.workers.dev`, a different origin from YanOS, inside a sandboxed iframe.
-  An app can't reach YanOS, the person's files, their account or the YanOS API — only the SDK calls above.
+  An app can't reach YanOS, the person's files, their account or the YanOS API. Only the SDK calls above.
 - Allowed: scripts, forms, pop-ups, dialogs (`alert`/`confirm`), downloads, pointer lock, full screen, the clipboard (write),
   autoplay, and the camera and microphone (the browser asks the person first).
 - All apps share that one origin, so `localStorage`, IndexedDB and cookies are visible to other apps. Keep anything
   personal in `YanOS.storage`, which is separate for every app and every person.
 - Network requests to other sites work as they would from any website (CORS applies).
-- Every upload lives at a random address, and files are cached for a long time — that is why an update always needs a new upload.
+- Every upload lives at a random address, and files are cached for a long time, which is why an update always needs a new upload.
 
 ## Rules
 

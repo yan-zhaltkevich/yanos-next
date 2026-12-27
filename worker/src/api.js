@@ -1,4 +1,4 @@
-// YanOS API — a Cloudflare Worker.
+// YanOS API: a Cloudflare Worker.
 //
 // Who is calling: the YanOS app signs people in with Google (Firebase Auth) and sends the Firebase ID token as
 // "Authorization: Bearer …". The token is checked here against Google's public keys; no session lives on the server.
@@ -163,7 +163,7 @@ function fileFromMessage(m) {
   const meta = {};
   if (m.audio) {
     o = m.audio; kind = "music"; mime = o.mime_type || "audio/mpeg";
-    name = o.file_name || [o.performer, o.title].filter(Boolean).join(" — ") + ".mp3";
+    name = o.file_name || [o.performer, o.title].filter(Boolean).join(" - ") + ".mp3";
     if (o.title) meta.title = o.title;
     if (o.performer) meta.performer = o.performer;
   } else if (m.document) {
@@ -198,9 +198,9 @@ const T = {
   en: {
     confirm: (who) => `Link this Telegram to the YanOS account “${who}”?\n\nOnly press Link if you opened this link yourself from YanOS.`,
     link: "✅ Link", cancel: "Cancel", cancelled: "Cancelled. Nothing was linked.",
-    linked: (n) => `Done, Telegram is linked to YanOS ✅\nSend files and music here — they show up in Drive and Music.` + (n ? `\n\nFiles added to your Drive: ${n}.` : ""),
+    linked: (n) => `Done, Telegram is linked to YanOS ✅\nSend files and music here, and they show up in Drive and Music.` + (n ? `\n\nFiles added to your Drive: ${n}.` : ""),
     expired: "This link has expired. Open YanOS → Settings → Telegram and link again.",
-    hello: (app) => `This is the YanOS bot.\nOpen YanOS: ${app}\n\nSign in with Google and link Telegram in Settings — then everything you send here lands in your Drive.`,
+    hello: (app) => `This is the YanOS bot.\nOpen YanOS: ${app}\n\nSign in with Google and link Telegram in Settings. Then everything you send here lands in your Drive.`,
     saved: "✓ Saved to YanOS Drive", savedMusic: "✓ Added to YanOS Music",
     needLink: (app) => `To keep files, sign in to YanOS and link Telegram in Settings: ${app}`,
     banned: "YanOS is closed for this account.",
@@ -208,9 +208,9 @@ const T = {
   ru: {
     confirm: (who) => `Подключить этот Telegram к аккаунту YanOS «${who}»?\n\nНажимайте «Подключить», только если вы сами открыли эту ссылку в YanOS.`,
     link: "✅ Подключить", cancel: "Отмена", cancelled: "Отменено. Ничего не подключено.",
-    linked: (n) => `Готово, Telegram подключён к YanOS ✅\nТеперь отправляйте сюда файлы и музыку — они появятся в Диске и в Музыке.` + (n ? `\n\nВ ваш Диск добавлено файлов: ${n}.` : ""),
+    linked: (n) => `Готово, Telegram подключён к YanOS ✅\nТеперь отправляйте сюда файлы и музыку, и они появятся в Диске и в Музыке.` + (n ? `\n\nВ ваш Диск добавлено файлов: ${n}.` : ""),
     expired: "Ссылка устарела. Откройте YanOS → Настройки → Telegram и подключите ещё раз.",
-    hello: (app) => `Это бот YanOS.\nОткройте YanOS: ${app}\n\nВойдите через Google и подключите Telegram в Настройках — тогда всё, что вы пришлёте сюда, попадёт в ваш Диск.`,
+    hello: (app) => `Это бот YanOS.\nОткройте YanOS: ${app}\n\nВойдите через Google и подключите Telegram в Настройках. Тогда всё, что вы пришлёте сюда, попадёт в ваш Диск.`,
     saved: "✓ Сохранено в Диске YanOS", savedMusic: "✓ Добавлено в Музыку YanOS",
     needLink: (app) => `Чтобы сохранять файлы, войдите в YanOS и подключите Telegram в Настройках: ${app}`,
     banned: "Доступ к YanOS для этого аккаунта закрыт.",
@@ -218,9 +218,9 @@ const T = {
   uk: {
     confirm: (who) => `Підключити цей Telegram до акаунта YanOS «${who}»?\n\nНатискайте «Підключити», лише якщо ви самі відкрили це посилання в YanOS.`,
     link: "✅ Підключити", cancel: "Скасувати", cancelled: "Скасовано. Нічого не підключено.",
-    linked: (n) => `Готово, Telegram підключено до YanOS ✅\nТепер надсилайте сюди файли й музику — вони з’являться в Диску та Музиці.` + (n ? `\n\nДо вашого Диска додано файлів: ${n}.` : ""),
+    linked: (n) => `Готово, Telegram підключено до YanOS ✅\nТепер надсилайте сюди файли й музику, і вони з’являться в Диску та Музиці.` + (n ? `\n\nДо вашого Диска додано файлів: ${n}.` : ""),
     expired: "Посилання застаріло. Відкрийте YanOS → Налаштування → Telegram і підключіть ще раз.",
-    hello: (app) => `Це бот YanOS.\nВідкрийте YanOS: ${app}\n\nУвійдіть через Google і підключіть Telegram у Налаштуваннях — тоді все, що ви надішлете сюди, потрапить у ваш Диск.`,
+    hello: (app) => `Це бот YanOS.\nВідкрийте YanOS: ${app}\n\nУвійдіть через Google і підключіть Telegram у Налаштуваннях. Тоді все, що ви надішлете сюди, потрапить у ваш Диск.`,
     saved: "✓ Збережено в Диску YanOS", savedMusic: "✓ Додано в Музику YanOS",
     needLink: (app) => `Щоб зберігати файли, увійдіть у YanOS і підключіть Telegram у Налаштуваннях: ${app}`,
     banned: "Доступ до YanOS для цього акаунта закрито.",
@@ -228,9 +228,9 @@ const T = {
   pl: {
     confirm: (who) => `Połączyć ten Telegram z kontem YanOS „${who}”?\n\nNaciśnij „Połącz” tylko wtedy, gdy ten link otwarto z Twojego YanOS.`,
     link: "✅ Połącz", cancel: "Anuluj", cancelled: "Anulowano. Nic nie zostało połączone.",
-    linked: (n) => `Gotowe, Telegram jest połączony z YanOS ✅\nWysyłaj tu pliki i muzykę — pojawią się w Dysku i Muzyce.` + (n ? `\n\nDodano plików do Twojego Dysku: ${n}.` : ""),
+    linked: (n) => `Gotowe, Telegram jest połączony z YanOS ✅\nWysyłaj tu pliki i muzykę, a pojawią się w Dysku i Muzyce.` + (n ? `\n\nDodano plików do Twojego Dysku: ${n}.` : ""),
     expired: "Ten link wygasł. Otwórz YanOS → Ustawienia → Telegram i połącz ponownie.",
-    hello: (app) => `To jest bot YanOS.\nOtwórz YanOS: ${app}\n\nZaloguj się przez Google i połącz Telegram w Ustawieniach — wtedy wszystko, co tu wyślesz, trafi do Twojego Dysku.`,
+    hello: (app) => `To jest bot YanOS.\nOtwórz YanOS: ${app}\n\nZaloguj się przez Google i połącz Telegram w Ustawieniach. Wtedy wszystko, co tu wyślesz, trafi do Twojego Dysku.`,
     saved: "✓ Zapisano w Dysku YanOS", savedMusic: "✓ Dodano do Muzyki YanOS",
     needLink: (app) => `Aby zapisywać pliki, zaloguj się do YanOS i połącz Telegram w Ustawieniach: ${app}`,
     banned: "Dostęp do YanOS dla tego konta jest zamknięty.",
@@ -238,9 +238,9 @@ const T = {
   de: {
     confirm: (who) => `Dieses Telegram mit dem YanOS-Konto „${who}“ verbinden?\n\nTippe nur auf „Verbinden“, wenn du diesen Link selbst in YanOS geöffnet hast.`,
     link: "✅ Verbinden", cancel: "Abbrechen", cancelled: "Abgebrochen. Es wurde nichts verbunden.",
-    linked: (n) => `Fertig, Telegram ist mit YanOS verbunden ✅\nSchick Dateien und Musik hierher — sie erscheinen in Drive und Musik.` + (n ? `\n\nZu deinem Drive hinzugefügte Dateien: ${n}.` : ""),
+    linked: (n) => `Fertig, Telegram ist mit YanOS verbunden ✅\nSchick Dateien und Musik hierher, dann erscheinen sie in Drive und Musik.` + (n ? `\n\nZu deinem Drive hinzugefügte Dateien: ${n}.` : ""),
     expired: "Dieser Link ist abgelaufen. Öffne YanOS → Einstellungen → Telegram und verbinde erneut.",
-    hello: (app) => `Das ist der YanOS-Bot.\nYanOS öffnen: ${app}\n\nMelde dich mit Google an und verbinde Telegram in den Einstellungen — dann landet alles, was du hierher schickst, in deinem Drive.`,
+    hello: (app) => `Das ist der YanOS-Bot.\nYanOS öffnen: ${app}\n\nMelde dich mit Google an und verbinde Telegram in den Einstellungen. Dann landet alles, was du hierher schickst, in deinem Drive.`,
     saved: "✓ In YanOS Drive gespeichert", savedMusic: "✓ Zu YanOS Musik hinzugefügt",
     needLink: (app) => `Um Dateien zu speichern, melde dich bei YanOS an und verbinde Telegram in den Einstellungen: ${app}`,
     banned: "YanOS ist für dieses Konto gesperrt.",

@@ -102,4 +102,5 @@ export default {
   err_not_yourself: "No puedes bloquearte a ti mismo", err_split_file: "Este archivo se guarda en partes: descárgalo aquí", err_too_many_keys: "La app guarda demasiados datos",
   err_bad_json: "La app envió datos que YanOS no puede leer", err_no_thumb: "Sin vista previa", err_too_many_apps: "Tu colección está llena (300 apps)",
   err_upload_limit: "Ya son suficientes subidas por hoy: inténtalo mañana",
+  play_all: "Reproducir", pause: "Pausa", up_next: "A continuación", up_next_none: "No hay nada después de esta canción", position: "Posición",
 };
