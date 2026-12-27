@@ -13,12 +13,12 @@ You'll get an answer as soon as possible, and credit in the fix if you want it.
 Anything that lets someone:
 
 - read, change or delete another person's files, music, app data or account;
-- act as another person, or get admin+ without being the owner;
-- break out of the app box: reach YanOS, its sign-in or the API from an uploaded app;
+- act as another person, link a Telegram account to someone else's YanOS, or get admin+ without being the owner;
+- break out of the app box: reach YanOS, its sign-in or the API from a published app;
 - make the bot or the API do something for someone it shouldn't;
 - get a secret out of the server.
 
-Out of scope: the public Firebase web config (it is public by design), missing rate limits on their own, and problems in apps
+Out of scope: the public Firebase web config (it is public by design), and problems in apps
 people upload (report those to the app's author, or to the owner through an issue so the app can be hidden).
 
 ## How YanOS is protected

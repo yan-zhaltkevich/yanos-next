@@ -11,12 +11,14 @@
             { "key": "X-Content-Type-Options", "value": "nosniff" },
             { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
             { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=()" },
-            { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://yanos-api.yanos.workers.dev https://yanos-apps.yanos.workers.dev; media-src 'self' blob: https://yanos-api.yanos.workers.dev; connect-src 'self' https://yanos-api.yanos.workers.dev https://*.googleapis.com https://www.gstatic.com; frame-src https://yanos-apps.yanos.workers.dev https://yanos-app.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" }
+            { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://yanos-api.yanos.workers.dev https://yanos-apps.yanos.workers.dev; media-src 'self' blob: https://yanos-api.yanos.workers.dev; connect-src 'self' https://yanos-api.yanos.workers.dev https://*.googleapis.com https://www.gstatic.com; frame-src https://yanos-apps.yanos.workers.dev https://yanos-app.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors https://yanos-os.web.app" }
           ]
         },
         { "source": "**/*.@(js|css|html|webmanifest)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
         { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
-        { "source": "/icons/**", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }
+        { "source": "/version.json", "headers": [{ "key": "Cache-Control", "value": "no-store" }] },
+        { "source": "/icons/**", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
+        { "source": "/screens/**", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] }
       ]
     },
     {
@@ -29,7 +31,7 @@
           "headers": [
             { "key": "X-Content-Type-Options", "value": "nosniff" },
             { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-            { "key": "Content-Security-Policy", "value": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'; object-src 'none'; base-uri 'self'" }
+            { "key": "Content-Security-Policy", "value": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'; frame-src https://yanos-app.web.app; object-src 'none'; base-uri 'self'; frame-ancestors 'none'" }
           ]
         }
       ]

@@ -1,7 +1,7 @@
 // YanOS — the app. Plain JavaScript, no build step.
 // Sign-in: Google through Firebase Auth. Everything else goes to the YanOS API (worker/src/api.js) with the
 // Firebase ID token. Drive and Music keep their files in Telegram; apps run in a sealed frame on another address.
-import { STR } from "./i18n.js";
+import EN from "./lang/en.js";
 
 const CFG = {
   firebase: {
@@ -14,10 +14,9 @@ const CFG = {
   api: "https://yanos-api.yanos.workers.dev",
   apps: "https://yanos-apps.yanos.workers.dev",
   repo: "https://github.com/yan-zhaltkevich/yanos-next",
-  legacy: "https://github.com/yan-zhaltkevich/yanos-legacy",
   site: "https://yanos-os.web.app",
   bot: "yan_os_bot",
-  version: "2.0.0",
+  version: "2.1.0",
 };
 const FB = "https://www.gstatic.com/firebasejs/13.5.1/";
 const MB = 1024 * 1024;
@@ -60,6 +59,11 @@ const G = {
   cloud: '<path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17.5 18z"/>', bolt: '<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>',
   ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', shrink: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+  refresh: '<path d="M19.5 10A8 8 0 0 0 5.2 7.2L4 8.5M4 4v4.5h4.5M4.5 14a8 8 0 0 0 14.3 2.8l1.2-1.3M20 20v-4.5h-4.5"/>',
+  sparkle: '<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
+  bookmark: '<path d="M7 3.5h10a1 1 0 0 1 1 1V20l-6-4-6 4V4.5a1 1 0 0 1 1-1z"/>',
+  monitor: '<rect x="3" y="4.5" width="18" height="12" rx="2.5"/><path d="M9 20h6M12 16.5V20"/>',
 };
 const ic = (n, s = "") => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${s ? ` style="${s}"` : ""}>${G[n] || G.apps}</svg>`;
 const GR = { blue: "#3c7bff,#6a4dff", violet: "#8b5cf6,#c04cff", pink: "#ff4d8d,#ff8a5c", orange: "#ff8a3d,#ffb020", green: "#12b886,#5fd068", teal: "#14b8c4,#3c7bff",
@@ -71,28 +75,47 @@ const $ = (s) => document.querySelector(s);
 // ===== state =====
 const PREFS_KEY = "yanos.prefs";
 const prefs = Object.assign({ theme: "light", accent: "", lang: "", recent: [] }, JSON.parse(localStorage.getItem(PREFS_KEY) || "{}"));
-const savePrefs = () => localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+const savePrefs = () => { if (!S.demo) localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); };   // the demo never changes your own settings
 const S = {
   tab: "home", demo: new URLSearchParams(location.search).has("demo"),
-  authReady: false, user: null, me: null,
-  apps: null, cat: "all", q: "",
+  authReady: false, user: null, me: null, signingIn: false,
+  apps: null, collection: [], appSlug: null, cat: "all", q: "", upd: null, updState: null, updHide: false,
   drive: { folder: "", data: null, q: "", loading: false },
   music: null,
   player: { queue: [], i: -1, playing: false, shuffle: false, repeat: false, pos: 0, dur: 0 },
   linkWait: null, installEvt: null, admin: { tab: "users", users: null, apps: null }, dev: { mine: null },
 };
-const LANGS = ["ru", "en"];
-S.lang = LANGS.includes(prefs.lang) ? prefs.lang : (/^(ru|uk|be|kk)/i.test(navigator.language || "") ? "ru" : "en");
-const t = (k, ...a) => { const v = (STR[S.lang] && STR[S.lang][k]) ?? STR.en[k] ?? k; return typeof v === "function" ? v(...a) : v; };
+// ===== languages: English is built in, the others load when chosen (lang/<code>.js) =====
+const LANGS = ["en", "ru", "uk", "pl", "de", "es", "zh"];
+const LANG_NAMES = { en: "English", ru: "Русский", uk: "Українська", pl: "Polski", de: "Deutsch", es: "Español", zh: "简体中文" };
+const LOCALES = { en: "en-GB", ru: "ru-RU", uk: "uk-UA", pl: "pl-PL", de: "de-DE", es: "es-ES", zh: "zh-CN" };
+const STRS = { en: EN };
+S.lang = "en";
+function guessLang() {
+  for (const l of navigator.languages || [navigator.language || ""]) {
+    const c = String(l).toLowerCase();
+    if (/^(be|kk)/.test(c)) return "ru";
+    if (LANGS.includes(c.slice(0, 2))) return c.slice(0, 2);
+  }
+  return "en";
+}
+async function useLang(l) {
+  if (!LANGS.includes(l)) l = "en";
+  if (!STRS[l]) { try { STRS[l] = (await import(`./lang/${l}.js`)).default; } catch { l = "en"; } }
+  S.lang = l;
+}
+const t = (k, ...a) => { const v = (STRS[S.lang] && STRS[S.lang][k]) ?? EN[k] ?? k; return typeof v === "function" ? v(...a) : v; };
 const L = (o) => (o && (o[S.lang] || o.en || o.ru || Object.values(o)[0])) || "";
+const loc = () => LOCALES[S.lang] || "en-GB";
 
 const signedIn = () => !!(S.me && !S.me.banned);
 const linked = () => !!(S.me && S.me.tg);
 const isDark = () => prefs.theme === "dark" || (prefs.theme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
 const firstName = () => ((S.me && S.me.name) || (S.user && S.user.displayName) || "").split(" ")[0];
-const fmtSize = (n) => n >= 1024 * MB ? (n / 1024 / MB).toFixed(1).replace(".", t("dec")) + " " + t("gb") : n >= MB ? (n / MB).toFixed(1).replace(".", t("dec")) + " " + t("mb") : Math.max(1, Math.round(n / 1024)) + " " + t("kb");
+const num = (n) => new Intl.NumberFormat(loc(), { maximumFractionDigits: 1 }).format(n);
+const fmtSize = (n) => n >= 1024 * MB ? num(n / 1024 / MB) + " " + t("gb") : n >= MB ? num(n / MB) + " " + t("mb") : Math.max(1, Math.round(n / 1024)) + " " + t("kb");
 const fmtTime = (s) => { s = Math.max(0, Math.floor(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
-const fmtDate = (ts) => new Date(ts * 1000).toLocaleDateString(S.lang === "ru" ? "ru-RU" : "en-GB", { day: "numeric", month: "short", year: new Date(ts * 1000).getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
+const fmtDate = (ts) => new Date(ts * 1000).toLocaleDateString(loc(), { day: "numeric", month: "short", year: new Date(ts * 1000).getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
 
 function applyTheme() {
   const dark = isDark();
@@ -122,7 +145,8 @@ async function initAuth() {
     S.authReady = true;
     if (v !== "out") { S.user = { displayName: "Alex" }; S.me = { ...DEMO.me, tg: v === "notg" ? null : DEMO.me.tg }; }
     if (q.has("dark")) prefs.theme = "dark";
-    if (LANGS.includes(q.get("lang"))) S.lang = q.get("lang");
+    if (LANGS.includes(q.get("lang"))) await useLang(q.get("lang"));
+    if (q.get("tab")) { const [tab, slug] = q.get("tab").split("/"); S.tab = tab; S.appSlug = slug || null; }
     if (q.has("play")) { S.music = DEMO.tracks; Object.assign(S.player, { queue: DEMO.tracks, i: 0, playing: true, pos: 83, dur: 248 }); }
     render(); loadApps(); return;
   }
@@ -133,45 +157,48 @@ async function initAuth() {
     A.getRedirectResult(auth).catch((e) => toast(t("signin_failed") + " · " + e.code, true));
     A.onAuthStateChanged(auth, async (u) => {
       S.user = u;
+      S.drive.data = null; S.music = null; S.dev.mine = null; S.apps = null; S.collection = [];
       if (u) await loadMe(); else S.me = null;
       S.authReady = true;
-      S.drive.data = null; S.music = null; S.dev.mine = null;
       render();
-      loadApps();
+      if (signedIn()) loadApps();
     });
   } catch (e) {
     S.authReady = true;
+    S.offline = true;
     render();
-    loadApps();
-    toast(t("offline"), true);
   }
 }
 async function signIn() {
+  if (S.demo) { S.user = { displayName: "Alex" }; S.me = { ...DEMO.me }; render(); return loadApps(); }
   if (!fba) return toast(t("offline"), true);
   const p = new fba.GoogleAuthProvider();
   p.setCustomParameters({ prompt: "select_account" });
+  S.signingIn = true; render();
   try {
     await fba.signInWithPopup(auth, p);
-    closeLayer();
   } catch (e) {
     if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") return fba.signInWithRedirect(auth, p);
     if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") toast(t("signin_failed") + " · " + e.code, true);
-  }
+  } finally { S.signingIn = false; render(); }
 }
 async function signOutNow() {
   stopMusic();
-  if (S.demo) { S.me = null; S.user = null; return render(); }
+  closeLayer();
+  if (S.demo) { S.me = null; S.user = null; S.tab = "home"; return render(); }
   await fba.signOut(auth);
+  S.tab = "home";
+  history.replaceState(null, "", location.pathname + location.search);
   toast(t("signed_out"));
 }
 async function loadMe() {
   try {
     S.me = await api("me");
-    if (S.me.banned) toast(t("banned"), true);
-    if (S.me.lang && LANGS.includes(S.me.lang) && !prefs.lang) S.lang = S.me.lang;
+    S.offline = false;
+    if (S.me.lang && LANGS.includes(S.me.lang) && !prefs.lang) await useLang(S.me.lang);
   } catch (e) {
     S.me = null;
-    toast(errText(e), true);
+    S.offline = e.code !== "sign_in";
   }
 }
 
@@ -210,8 +237,28 @@ async function upload(path, blob, headers, onProgress) {
 
 // ===== data =====
 async function loadApps() {
-  try { S.apps = (await api("apps")).apps; } catch { S.apps = S.apps || []; }
-  if (["home", "apps"].includes(S.tab)) render();
+  if (!signedIn()) return;
+  try {
+    const r = await api("apps");
+    S.apps = r.apps;
+    S.collection = (r.collection || r.apps.filter((a) => a.saved).map((a) => a.slug)).filter((s) => r.apps.some((a) => a.slug === s));
+  } catch { S.apps = S.apps || []; }
+  if (["home", "apps", "app", "dev"].includes(S.tab)) render();
+}
+// My collection: add or take away an app.
+async function toggleSaved(slug) {
+  const a = (S.apps || []).find((x) => x.slug === slug);
+  if (!a) return;
+  const on = !a.saved;
+  const undo = S.collection.slice();
+  a.saved = on;
+  S.collection = on ? [slug, ...S.collection.filter((x) => x !== slug)] : S.collection.filter((x) => x !== slug);
+  if (navigator.vibrate) navigator.vibrate(8);
+  render();
+  try {
+    await api(`apps/${slug}/collection`, { method: on ? "PUT" : "DELETE" });
+    toast(t(on ? "col_added" : "col_removed"));
+  } catch (e) { a.saved = !on; S.collection = undo; render(); toast(errText(e), true); }
 }
 async function loadDrive() {
   if (!linked()) return;
@@ -235,29 +282,73 @@ async function loadMusic() {
 
 // ===== screens =====
 const TABS = [["home", "home", "home"], ["apps", "apps", "apps"], ["drive", "drive", "drive"], ["music", "music", "music"], ["settings", "settings", "gear"]];
+const CATS = ["create", "work", "life", "games", "dev", "apps"];
 const hello = () => { const h = new Date().getHours(); return t(h < 5 ? "night" : h < 12 ? "morning" : h < 18 ? "day" : "evening"); };
+const spinner = (st = "") => `<div class="boot"${st ? ` style="${st}"` : ""}><div class="spin"></div></div>`;
+const needsTg = (k) => (k === "drive" || k === "music") && !linked();
+const findApp = (slug) => (S.apps || []).find((a) => a.slug === slug);
 
 function appIcon(a, size) {
   const st = size ? `width:${size}px;height:${size}px;border-radius:${Math.round(size * 0.31)}px` : "";
+  const em = size && size > 70 ? `style="font-size:${Math.round(size * 0.5)}px"` : "";
   const inner = a.icon && /\.(png|svg|webp|jpg|jpeg)$/i.test(a.icon) ? `<img src="${esc(a.url + a.icon)}" alt="" loading="lazy">`
-    : a.icon ? `<span class="emoji">${esc(a.icon)}</span>` : ic("box");
+    : a.icon ? `<span class="emoji" ${em}>${esc(a.icon)}</span>` : ic("box");
   return `<span class="icon" style="background:${grad(a.color)};${st}">${inner}</span>`;
 }
 const tile = (a) => `<button class="tile" data-open="${esc(a.slug)}">${appIcon(a)}${a.private ? `<span class="lockdot" title="${esc(t("private_app"))}">${ic("lock")}</span>` : ""}<span>${esc(L(a.name))}</span></button>`;
+const getBtn = (a) => a.saved
+  ? `<button class="get" data-open="${esc(a.slug)}">${t("open")}</button>`
+  : `<button class="get" data-save="${esc(a.slug)}" aria-label="${esc(t("add_col"))}">${ic("plus", "width:15px;height:15px;stroke-width:2.6")} ${t("get")}</button>`;
+const storeRow = (a) => `<div class="item tap app-row" data-app="${esc(a.slug)}">${appIcon(a, 54)}
+  <div class="tx"><b>${esc(L(a.name))}${a.private ? ` <span class="lock">${ic("lock")}</span>` : ""}</b><span>${esc(L(a.descr) || t("cat_" + a.category))}</span></div>${getBtn(a)}</div>`;
+const banner = (a) => `<div class="banner" data-app="${esc(a.slug)}" style="background:${grad(a.color)}">
+  <span class="b-art" aria-hidden="true">${appIcon(a, 118)}</span>
+  <small>${ic("sparkle", "width:14px;height:14px")} ${t(a.featured ? "featured_app" : "new_app")}</small>
+  <h3>${esc(L(a.name))}</h3><p>${esc(L(a.descr))}</p>
+  <div class="b-row">${appIcon(a, 42)}<div class="tx"><b>${esc(L(a.name))}</b><span>${t("cat_" + a.category)}</span></div>${getBtn(a)}</div></div>`;
+
+// Before anything else: a Google account.
+function welcome() {
+  return `<section class="welcome">
+    <div class="wl-card glass">
+      <img class="wl-logo" src="/icons/icon.svg" alt="" width="88" height="88">
+      <h1>YanOS</h1>
+      <p class="wl-tag">${t("wl_tag")}</p>
+      <ul class="points wl-points">
+        <li><span class="dot">${ic("drive")}</span><div><b>${t("wl_p1")}</b><span>${t("wl_p1s")}</span></div></li>
+        <li><span class="dot">${ic("apps")}</span><div><b>${t("wl_p2")}</b><span>${t("wl_p2s")}</span></div></li>
+        <li><span class="dot">${ic("phone")}</span><div><b>${t("wl_p3")}</b><span>${t("wl_p3s")}</span></div></li>
+      </ul>
+      <button class="gbtn" data-act="google"${S.signingIn ? " disabled" : ""}>${S.signingIn ? `<span class="spin" style="width:20px;height:20px;border-width:2.5px"></span>` : googleLogo()} ${t("signin_google")}</button>
+      <p class="note">${t("wl_note")}</p>
+    </div>
+    <div class="wl-foot">
+      <button class="wl-lang" data-act="langs">${ic("globe")} ${LANG_NAMES[S.lang]}</button>
+      <a href="${CFG.site}" target="_blank" rel="noopener">${t("site")}</a>
+      <a href="${CFG.repo}" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </section>`;
+}
+function outScreen(kind) {          // banned, or the server can't be reached
+  const banned = kind === "banned";
+  return `<section class="welcome"><div class="wl-card glass">
+    <span class="badge" style="width:72px;height:72px;border-radius:24px;margin:0 auto 16px;background:${grad(banned ? "red" : "slate")}">${ic(banned ? "ban" : "cloud", "width:34px;height:34px")}</span>
+    <h1 style="font-size:28px">${t(banned ? "banned" : "offline_t")}</h1><p class="wl-tag">${t(banned ? "banned_s" : "offline")}</p>
+    ${banned ? "" : `<button class="btn pri" style="width:100%;margin-bottom:10px" data-act="retry">${ic("refresh", "width:18px;height:18px")} ${t("retry")}</button>`}
+    <button class="btn soft" style="width:100%" data-act="signout">${t("signout")}</button></div></section>`;
+}
+function splash() {
+  return `<section class="welcome"><img class="wl-logo pulse" src="/icons/icon.svg" alt="YanOS" width="88" height="88"></section>`;
+}
 
 function home() {
   const apps = S.apps || [];
-  const recent = prefs.recent.map((s) => apps.find((a) => a.slug === s)).filter(Boolean);
-  const show = [...recent, ...apps.filter((a) => !recent.includes(a))].slice(0, 8);
+  const col = S.collection.map(findApp).filter(Boolean);
   const tr = S.player.queue[S.player.i];
-  let cards = "";
-  if (!S.authReady) cards = "";
-  else if (!signedIn()) {
-    cards = `<div class="card glass" style="display:flex;align-items:center;gap:14px"><span class="badge" style="background:${grad("blue")}">${ic("lock")}</span>
-      <div style="flex:1"><h3>${t("home_signin_t")}</h3><div class="sub">${t("home_signin_s")}</div></div><button class="btn pri sm" data-act="signin">${t("signin")}</button></div>`;
-  } else if (!linked()) {
+  let cards;
+  if (!linked()) {
     cards = `<div class="card glass" data-tab="drive" style="display:flex;align-items:center;gap:14px;cursor:pointer"><span class="badge" style="background:${grad("tg")}">${ic("tg")}</span>
-      <div style="flex:1"><h3>${t("home_tg_t")}</h3><div class="sub">${t("home_tg_s")}</div></div><span class="chev">${ic("chev")}</span></div>`;
+      <div style="flex:1;min-width:0"><h3>${t("home_tg_t")}</h3><div class="sub">${t("home_tg_s")}</div></div><span class="pill">${ic("lock", "width:12px;height:12px")} ${t("locked")}</span></div>`;
   } else {
     if (!S.drive.data && !S.drive.loading) loadDrive();
     const u = S.drive.data && S.drive.data.usage;
@@ -274,52 +365,101 @@ function home() {
         <div class="legend"><span>${t("drive_free")}</span></div></div>
     </div>`;
   }
+  const shelf = !S.apps ? spinner("min-height:120px")
+    : col.length ? `<div class="grid glass">${col.map(tile).join("")}<button class="tile" data-tab="apps"><span class="icon add">${ic("plus")}</span><span>${t("add_more")}</span></button></div>`
+    : `<div class="card glass hint-card" data-tab="apps" style="cursor:pointer">${ic("bookmark")}<div style="flex:1"><b>${t("col_empty_t")}</b><span>${t(apps.length ? "col_empty_s" : "apps_empty_s")}</span></div><span class="chev">${ic("chev")}</span></div>`;
   return `<section class="screen">
-    <div class="hero"><div class="row"><div><h1>${hello()}${firstName() ? ", " + esc(firstName()) : ""}</h1><p>${new Date().toLocaleDateString(S.lang === "ru" ? "ru-RU" : "en-GB", { weekday: "long", day: "numeric", month: "long" })}</p></div>
+    <div class="hero"><div class="row"><div><h1>${hello()}${firstName() ? ", " + esc(firstName()) : ""}</h1><p>${new Date().toLocaleDateString(loc(), { weekday: "long", day: "numeric", month: "long" })}</p></div>
       <button class="round glass" data-tab="apps" aria-label="${t("search")}">${ic("search")}</button></div></div>
     ${cards}
-    <div class="cap">${t("apps")}</div>
-    ${show.length ? `<div class="grid glass" style="grid-template-columns:repeat(auto-fill,minmax(82px,1fr))">${show.map(tile).join("")}</div>`
-      : `<div class="card glass empty"><span class="badge" style="background:${grad("orange")}">${ic("box")}</span><h3>${t("apps_empty_t")}</h3><p>${t("apps_empty_s")}</p><button class="btn pri" data-tab="dev">${ic("code")} ${t("developer")}</button></div>`}
+    <div class="cap">${t("my_collection")}</div>
+    ${shelf}
     <div class="cap">${t("featured")}</div>
     <div class="hscroll">
-      <div class="feature" data-tab="drive" style="background:${grad("tg")}"><span class="big">${ic("tg")}</span><small>${t("f_drive_k")}</small><h3>${t("f_drive_t")}</h3><p>${t("f_drive_s")}</p></div>
-      <div class="feature" data-tab="dev" style="background:${grad("orange")}"><span class="big">${ic("upload")}</span><small>${t("f_dev_k")}</small><h3>${t("f_dev_t")}</h3><p>${t("f_dev_s")}</p></div>
+      <div class="feature" data-tab="drive" style="background:${grad("tg")}"><span class="big">${ic(linked() ? "tg" : "lock")}</span><small>${t("f_drive_k")}</small><h3>${t("f_drive_t")}</h3><p>${t("f_drive_s")}</p></div>
+      <div class="feature" data-tab="apps" style="background:${grad("violet")}"><span class="big">${ic("apps")}</span><small>${t("f_store_k")}</small><h3>${t("f_store_t")}</h3><p>${t("f_store_s")}</p></div>
       <div class="feature" data-act="${standalone() ? "repo" : "install"}" style="background:${grad("night")}"><span class="big">${ic(standalone() ? "github" : "phone")}</span>
         <small>${t(standalone() ? "f_src_k" : "f_inst_k")}</small><h3>${t(standalone() ? "f_src_t" : "f_inst_t")}</h3><p>${t(standalone() ? "f_src_s" : "f_inst_s")}</p></div>
+      <div class="feature" data-tab="dev" style="background:${grad("orange")}"><span class="big">${ic("upload")}</span><small>${t("f_dev_k")}</small><h3>${t("f_dev_t")}</h3><p>${t("f_dev_s")}</p></div>
     </div>
   </section>`;
 }
 
+// The App Store: my collection, featured apps, sections.
 function appsScreen() {
   const all = S.apps || [];
-  const cats = ["all", ...new Set(all.map((a) => a.category))];
-  const q = S.q.toLowerCase();
-  const list = all.filter((a) => (S.cat === "all" || a.category === S.cat) && (!q || (L(a.name) + " " + L(a.descr)).toLowerCase().includes(q)));
-  return `<section class="screen">
-    <div class="hero"><div class="row"><div><h1>${t("apps")}</h1><p>${S.apps ? t("apps_count", all.length) : t("loading")}</p></div>
+  const q = S.q.trim().toLowerCase();
+  const head = `<div class="hero"><div class="row"><div><h1>${t("store")}</h1><p>${S.apps ? t("apps_count", all.length) : t("loading")}</p></div>
       <div class="row-gap">${S.me && S.me.admin ? `<button class="btn soft sm glass" data-tab="admin">${ic("shield", "width:18px;height:18px")} admin+</button>` : ""}
-      <button class="btn pri sm" data-tab="dev">${ic("code", "width:18px;height:18px")} ${t("developer")}</button></div></div></div>
-    <label class="search glass">${ic("search")}<input id="q" placeholder="${t("find_app")}" value="${esc(S.q)}" autocomplete="off"></label>
-    ${cats.length > 2 ? `<div class="chips">${cats.map((k) => `<button class="chip ${S.cat === k ? "on" : ""}" data-cat="${esc(k)}">${t("cat_" + k)}</button>`).join("")}</div>` : ""}
-    ${!S.apps ? `<div class="boot"><div class="spin"></div></div>`
-      : list.length ? `<div class="grid glass" style="margin-top:6px">${list.map(tile).join("")}</div>`
-      : `<div class="card glass empty"><span class="badge" style="background:${grad("orange")}">${ic("box")}</span><h3>${t(all.length ? "nothing_found" : "apps_empty_t")}</h3><p>${t(all.length ? "nothing_found_s" : "apps_empty_s")}</p>${all.length ? "" : `<button class="btn pri" data-tab="dev">${t("developer")}</button>`}</div>`}
+      <button class="btn soft sm glass" data-tab="dev">${ic("code", "width:18px;height:18px")} ${t("developer")}</button></div></div></div>
+    <label class="search glass">${ic("search")}<input id="q" type="search" placeholder="${t("find_app")}" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"></label>`;
+  if (!S.apps) return `<section class="screen">${head}${spinner()}</section>`;
+  if (!all.length) return `<section class="screen">${head}<div class="card glass empty"><span class="badge" style="background:${grad("orange")}">${ic("box")}</span><h3>${t("apps_empty_t")}</h3><p>${t("apps_empty_s")}</p><button class="btn pri" data-tab="dev">${t("developer")}</button></div></section>`;
+  const cats = ["all", ...CATS.filter((c) => all.some((a) => a.category === c))];
+  const chips = cats.length > 2 ? `<div class="chips">${cats.map((k) => `<button class="chip ${S.cat === k ? "on" : ""}" data-cat="${esc(k)}">${t("cat_" + k)}</button>`).join("")}</div>` : "";
+  if (q || S.cat !== "all") {
+    const list = all.filter((a) => (S.cat === "all" || a.category === S.cat) && (!q || (L(a.name) + " " + L(a.descr) + " " + a.slug).toLowerCase().includes(q)));
+    return `<section class="screen">${head}${chips}
+      ${list.length ? `<div class="list glass" style="margin-top:6px">${list.map(storeRow).join("")}</div>`
+        : `<div class="card glass empty"><span class="badge" style="background:${grad("slate")}">${ic("search")}</span><h3>${t("nothing_found")}</h3><p>${t("nothing_found_s")}</p></div>`}</section>`;
+  }
+  const col = S.collection.map(findApp).filter(Boolean);
+  const feat = all.filter((a) => a.featured);
+  const top = (feat.length ? feat : all.slice().sort((a, b) => b.created - a.created)).slice(0, 6);
+  const sections = CATS.map((c) => { const xs = all.filter((a) => a.category === c); return xs.length ? `<div class="cap">${t("cat_" + c)}</div><div class="list glass">${xs.map(storeRow).join("")}</div>` : ""; }).join("");
+  return `<section class="screen">${head}${chips}
+    <div class="cap">${t("my_collection")}${col.length ? " · " + col.length : ""}</div>
+    ${col.length ? `<div class="shelf glass">${col.map(tile).join("")}</div>`
+      : `<div class="card glass hint-card">${ic("bookmark")}<div><b>${t("col_empty_t")}</b><span>${t("col_empty_s")}</span></div></div>`}
+    <div class="cap">${t(feat.length ? "featured" : "new_apps")}</div>
+    <div class="hscroll banners">${top.map(banner).join("")}</div>
+    ${sections}
   </section>`;
 }
 
-// Drive and Music need: Google sign-in, then Telegram.
+// One app, before opening it: how it looks, who made it, what it may do.
+function appScreen() {
+  const a = findApp(S.appSlug);
+  const back = `<button class="btn soft sm glass back" data-tab="apps">${ic("back", "width:18px;height:18px")} ${t("store")}</button>`;
+  if (!a) return `<section class="screen">${back}${S.apps ? `<div class="card glass empty"><h3>${t("err_not_found")}</h3></div>` : spinner()}</section>`;
+  const c = a.credits || {};
+  const stat = (k, v) => `<div class="stat"><span>${k}</span><b>${v}</b></div>`;
+  const works = a.needs === "desktop" ? t("w_desktop") : a.needs === "phone" ? t("w_phone") : t("w_any");
+  const wide = a.needs === "desktop";
+  const src = a.url + "?lang=" + S.lang + "&theme=" + (isDark() ? "dark" : "light") + "&preview=1";
+  const preview = (a.shots || []).length
+    ? `<div class="hscroll shots">${a.shots.map((p) => `<img src="${esc(a.url + p)}" alt="" loading="lazy">`).join("")}</div>`
+    : `<div class="live"><div class="live-frame${wide ? " wide" : ""}">${S.demo ? `<iframe title="" tabindex="-1" aria-hidden="true" sandbox="allow-scripts" srcdoc="${esc(demoFrame(a))}"></iframe>`
+        : `<iframe title="" tabindex="-1" aria-hidden="true" loading="lazy" src="${esc(src)}" sandbox="allow-scripts allow-same-origin"></iframe>`}</div>
+      <p class="hint">${ic("eye", "width:14px;height:14px;vertical-align:-2px")} ${t("live_preview")}</p></div>`;
+  const info = (k, v, href) => `<div class="item kv${href ? " tap" : ""}"${href ? ` data-href="${esc(href)}"` : ""}><span>${k}</span><b>${v}</b>${href ? `<span class="chev">${ic("ext", "width:16px;height:16px")}</span>` : ""}</div>`;
+  return `<section class="screen">${back}
+    <div class="app-head">${appIcon(a, 112)}<div class="tx"><h1>${esc(L(a.name))}</h1><p>${esc(c.by || t("cat_" + a.category))}${a.private ? ` · <span class="lock">${ic("lock")} ${t("private_app")}</span>` : ""}</p></div>
+      <div class="app-actions"><button class="btn pri" data-open="${esc(a.slug)}">${ic("play", "width:16px;height:16px")} ${t("open")}</button>
+        <button class="btn soft${a.saved ? " on" : ""}" data-save="${esc(a.slug)}">${ic(a.saved ? "check" : "plus", "width:18px;height:18px")} ${t(a.saved ? "in_col" : "add_col")}</button>
+        <button class="round glass" data-full="${esc(a.slug)}" aria-label="${t("open_full")}" title="${t("open_full")}">${ic("expand")}</button></div></div>
+    <div class="stats glass">${stat(t("category"), t("cat_" + a.category))}${stat(t("version"), esc(a.appVersion || "—"))}${stat(t("size"), fmtSize(a.size))}${stat(t("works_on"), works)}</div>
+    <div class="cap">${t("preview")}</div>
+    ${preview}
+    ${L(a.descr) ? `<div class="cap">${t("about_app")}</div><div class="card glass"><p class="descr">${esc(L(a.descr))}</p></div>` : ""}
+    <div class="cap">${t("information")}</div>
+    <div class="list glass">
+      ${c.by ? info(t("author"), esc(c.by)) : ""}${c.license ? info(t("license"), esc(c.license)) : ""}
+      ${c.source && /^https:\/\//.test(c.source) ? info(t("source"), esc(c.source.replace("https://", "")), c.source) : ""}
+      ${info(t("updated"), fmtDate(a.updated))}
+      <div class="item"><span class="badge" style="background:${grad("green")}">${ic("shield", "width:20px;height:20px")}</span><div class="tx wrap"><b>${t("in_box")}</b><span>${t("privacy_s")}</span></div></div>
+    </div>
+  </section>`;
+}
+
+// Drive and Music need Telegram.
 function gate(title) {
-  if (!S.authReady) return `<section class="screen"><div class="hero"><h1>${title}</h1></div><div class="boot"><div class="spin"></div></div></section>`;
-  if (S.me && S.me.banned) return `<section class="screen"><div class="hero"><h1>${title}</h1></div><div class="card glass empty"><span class="badge" style="background:${grad("red")}">${ic("ban")}</span><h3>${t("banned")}</h3></div></section>`;
-  if (!signedIn()) return `<section class="screen"><div class="hero"><h1>${title}</h1></div>
-    <div class="card glass empty"><span class="badge" style="background:${grad("blue")}">${ic("lock")}</span><h3>${t("need_signin")}</h3><p>${t("need_signin_s")}</p><button class="btn pri" data-act="signin">${googleLogo()} ${t("signin_google")}</button></div></section>`;
   if (!linked()) return `<section class="screen"><div class="hero"><h1>${title}</h1></div>${tgCard()}</section>`;
   return null;
 }
 function tgCard() {
   return `<div class="tgcard glass">
-    <div class="tgicon">${ic("tg")}</div>
+    <div class="tgicon">${ic("tg")}<span class="lk">${ic("lock")}</span></div>
     <h2>${t("tg_t")}</h2><p>${t("tg_s")}</p>
     <ul class="points">
       <li><span class="dot">${ic("cloud")}</span><div><b>${t("tg_p1")}</b><span>${t("tg_p1s")}</span></div></li>
@@ -328,7 +468,6 @@ function tgCard() {
     </ul>
     <button class="btn pri" data-act="link" style="width:100%">${ic("tg")} ${t("tg_link")}</button>
     ${S.linkWait ? `<div class="waiting"><div class="spin" style="width:20px;height:20px;border-width:2.5px"></div><span>${t("tg_waiting")}</span></div>` : ""}
-    <p class="hint" style="margin-top:12px">${t("tg_old")}</p>
   </div>`;
 }
 
@@ -393,56 +532,59 @@ function musicScreen() {
 }
 
 function settingsScreen() {
-  const row = (g, c, title, s, tail, act) => `<div class="item${act ? " tap" : ""}"${act ? ` data-act="${act}"` : ""}><span class="badge" style="background:${grad(c)}">${ic(g, "width:20px;height:20px")}</span><div class="tx"><b>${title}</b>${s ? `<span>${s}</span>` : ""}</div>${tail}</div>`;
+  const row = (g, c, title, sub, tail, act) => `<div class="item${act ? " tap" : ""}"${act ? ` data-act="${act}"` : ""}><span class="badge" style="background:${grad(c)}">${ic(g, "width:20px;height:20px")}</span><div class="tx wrap"><b>${title}</b>${sub ? `<span>${sub}</span>` : ""}</div>${tail}</div>`;
   const chev = `<span class="chev">${ic("chev", "width:18px;height:18px")}</span>`, ext = `<span class="chev">${ic("ext", "width:18px;height:18px")}</span>`;
   const me = S.me;
-  const photo = me && me.photo ? `<img class="avatar" src="${esc(me.photo)}" alt="" referrerpolicy="no-referrer" style="object-fit:cover">` : `<div class="avatar">${esc((firstName() || "?")[0].toUpperCase())}</div>`;
+  const photo = me.photo ? `<img class="avatar" src="${esc(me.photo)}" alt="" referrerpolicy="no-referrer" style="object-fit:cover">` : `<div class="avatar">${esc((firstName() || "?")[0].toUpperCase())}</div>`;
+  const upd = S.upd ? t("upd_new", S.upd) : S.updState === "checking" ? t("upd_checking") : S.updState === "latest" ? t("upd_latest") : t("upd_auto");
   return `<section class="screen">
     <div class="hero"><h1>${t("settings")}</h1></div>
-    ${signedIn() ? `<div class="card glass" style="display:flex;align-items:center;gap:14px">${photo}<div style="flex:1;min-width:0"><h3>${esc(me.name || firstName())}</h3><div class="sub" style="overflow:hidden;text-overflow:ellipsis">${esc(me.email || "Google")}</div></div><button class="btn soft sm" data-act="signout">${t("signout")}</button></div>`
-      : `<div class="card glass" style="display:flex;align-items:center;gap:14px"><div class="avatar" style="background:var(--fill-2)">?</div><div style="flex:1"><h3>${t("not_signed")}</h3><div class="sub">${t("not_signed_s")}</div></div><button class="btn pri sm" data-act="signin">${t("signin")}</button></div>`}
+    <div class="card glass" style="display:flex;align-items:center;gap:14px">${photo}<div style="flex:1;min-width:0"><h3>${esc(me.name || firstName())}</h3><div class="sub" style="overflow:hidden;text-overflow:ellipsis">${esc(me.email || "Google")}</div></div><button class="btn soft sm" data-act="signout">${t("signout")}</button></div>
     <div class="cap">${t("storage")}</div>
-    <div class="list glass">${row("tg", "tg", "Telegram", !signedIn() ? t("after_signin") : linked() ? t("tg_on", esc(me.tg.name)) : t("tg_off"),
-      signedIn() ? (linked() ? `<button class="btn soft sm" data-act="unlink">${t("unlink")}</button>` : `<button class="btn pri sm" data-act="link">${t("connect")}</button>`) : "")}</div>
+    <div class="list glass">${row("tg", "tg", "Telegram", linked() ? t("tg_on", esc(me.tg.name)) : t("tg_off"),
+      linked() ? `<button class="btn soft sm" data-act="unlink">${t("unlink")}</button>` : `<button class="btn pri sm" data-act="link">${t("connect")}</button>`)}</div>
     <div class="cap">${t("appearance")}</div>
     <div class="card glass"><div class="seg" style="margin-bottom:16px">${[["light", t("light")], ["dark", t("dark")], ["auto", t("auto")]].map(([k, l]) => `<button class="${prefs.theme === k ? "on" : ""}" data-theme="${k}">${l}</button>`).join("")}</div>
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px"><b>${t("accent")}</b><div class="swatches" style="flex-wrap:nowrap">${[["", "#3768ff,#7b5cff"], ["sunset", "#ff6a3d,#ff3d8b"], ["mint", "#12b886,#2fb3ff"], ["rose", "#e64980,#be4bdb"], ["amber", "#f08c00,#e8590c"]].map(([k, c]) => `<button class="${prefs.accent === k ? "on" : ""}" data-acc="${k}" style="background:linear-gradient(135deg,${c})" aria-label="${t("accent")} ${k || "blue"}"></button>`).join("")}</div></div></div>
     <div class="cap">${t("general")}</div>
-    <div class="list glass">${row("globe", "teal", t("language"), S.lang === "ru" ? "Русский" : "English", `<div class="seg" style="width:150px"><button class="${S.lang === "ru" ? "on" : ""}" data-lang="ru">RU</button><button class="${S.lang === "en" ? "on" : ""}" data-lang="en">EN</button></div>`)}
-      ${standalone() ? "" : row("phone", "night", t("install"), t("install_s"), chev, "install")}
+    <div class="list glass">${row("globe", "teal", t("language"), LANG_NAMES[S.lang], chev, "langs")}
+      ${row("phone", "night", t("install"), standalone() ? t("installed") : t("install_s"), standalone() ? `<span class="pill ok">${ic("check", "width:12px;height:12px")}</span>` : chev, standalone() ? "" : "install")}
       ${row("code", "orange", t("developer"), t("developer_s"), chev, "dev")}
-      ${me && me.admin ? row("shield", "slate", "admin+", t("admin_s"), chev, "admin") : ""}</div>
+      ${me.admin ? row("shield", "slate", "admin+", t("admin_s"), chev, "admin") : ""}</div>
+    <div class="cap">${t("updates")}</div>
+    <div class="list glass">${row("refresh", "blue", "YanOS " + CFG.version, upd, S.upd ? `<button class="btn pri sm" data-act="doupdate">${t("update_now")}</button>`
+      : `<button class="btn soft sm" data-act="checkupd"${S.updState === "checking" ? " disabled" : ""}>${t("check")}</button>`)}</div>
     <div class="cap">${t("about")}</div>
     <div class="list glass">${row("github", "slate", t("source"), t("source_s"), ext, "repo")}
       ${row("heart", "pink", t("suggest"), t("suggest_s"), ext, "issue")}
-      ${row("star", "blue", t("site"), CFG.site.replace("https://", ""), ext, "site")}
-      ${row("clock", "violet", t("legacy"), t("legacy_s"), ext, "legacy")}</div>
+      ${row("star", "blue", t("site"), CFG.site.replace("https://", ""), ext, "site")}</div>
     <p class="note">YanOS ${CFG.version} · MIT</p>
   </section>`;
 }
 
 function devScreen() {
   const mine = S.dev.mine;
-  if (signedIn() && !mine) loadMine();
+  if (!mine) loadMine();
   return `<section class="screen">
     <div class="hero"><div class="row"><div><button class="btn soft sm glass" data-tab="apps" style="margin-bottom:14px">${ic("back", "width:18px;height:18px")} ${t("apps")}</button><h1>${t("developer")}</h1><p>${t("dev_s")}</p></div></div></div>
-    ${signedIn() ? `<div class="drop glass" data-act="pickzip" id="drop"><span class="badge" style="background:${grad("orange")}">${ic("upload")}</span><b>${t("dev_drop")}</b><div class="sub">${t("dev_drop_s")}</div></div>`
-      : `<div class="card glass empty"><span class="badge" style="background:${grad("blue")}">${ic("lock")}</span><h3>${t("need_signin")}</h3><p>${t("dev_signin")}</p><button class="btn pri" data-act="signin">${googleLogo()} ${t("signin_google")}</button></div>`}
-    ${signedIn() ? `<div class="cap">${t("my_apps")}</div>${!mine ? `<div class="boot" style="min-height:120px"><div class="spin"></div></div>` : mine.length ? `<div class="list glass">${mine.map((a) => `<div class="item">
+    <div class="drop glass" data-act="pickzip" id="drop"><span class="badge" style="background:${grad("orange")}">${ic("upload")}</span><b>${t("dev_drop")}</b><div class="sub">${t("dev_drop_s")}</div></div>
+    <div class="cap">${t("my_apps")}</div>${!mine ? `<div class="boot" style="min-height:120px"><div class="spin"></div></div>` : mine.length ? `<div class="list glass">${mine.map((a) => `<div class="item">
         ${appIcon(a, 40)}<div class="tx"><b>${esc(L(a.name))}</b><span>${esc(a.slug)} · ${fmtSize(a.size)} · ${fmtDate(a.updated)}${a.private ? " · " + t("private_app") : ""}</span></div>
         <button class="round" data-open="${esc(a.slug)}" aria-label="${t("open")}">${ic("play", "width:18px;height:18px")}</button><button class="round" data-delapp="${esc(a.slug)}" aria-label="${t("delete")}">${ic("trash", "width:18px;height:18px")}</button></div>`).join("")}</div>`
-      : `<div class="card glass"><div class="sub">${t("my_apps_empty")}</div></div>`}` : ""}
+      : `<div class="card glass"><div class="sub">${t("my_apps_empty")}</div></div>`}
     <div class="cap">${t("dev_how")}</div>
     <div class="card glass">
       <ol style="margin:0;padding-left:20px;display:grid;gap:8px">${["dev_1", "dev_2", "dev_3", "dev_4"].map((k) => `<li>${t(k)}</li>`).join("")}</ol>
       <div class="code">${esc(`<script src="/_yanos/sdk.js"></script>
-<script>
-  YanOS.ready().then(({ user, theme, lang }) => { … });
-  YanOS.storage.set("save", { level: 3 });
+<script type="module">
+  const { user, theme, lang } = await YanOS.ready();
+  await YanOS.storage.set("save", { level: 3 });
 </script>`)}</div>
       <div class="code">${esc(`yanos.json
-{ "id": "my-app", "name": { "ru": "Моё приложение", "en": "My app" },
-  "description": { "ru": "…", "en": "…" }, "icon": "🚀", "color": "violet", "category": "games" }`)}</div>
+{ "id": "my-app", "version": "1.0",
+  "name": { "en": "My app", "de": "Meine App" },
+  "description": { "en": "…" }, "icon": "🚀", "color": "violet",
+  "category": "work", "screenshots": ["shots/1.png", "shots/2.png"] }`)}</div>
       <button class="btn soft sm" data-act="devdocs">${ic("github", "width:18px;height:18px")} ${t("dev_docs")}</button>
     </div>
     <input type="file" id="zipin" accept=".zip,application/zip" hidden>
@@ -469,6 +611,7 @@ function adminScreen() {
   const apps = A.apps ? (A.apps.length ? `<div class="list glass">${A.apps.map((a) => `<div class="item">
       ${appIcon(a, 40)}<div class="tx"><b>${esc(L(a.name))}</b><span>${esc(a.slug)} · ${esc(a.by)} · ${fmtSize(a.size)}${a.audience ? " · " + t("only_for", (a.audience.tg || []).length + (a.audience.uid || []).length) : ""}</span></div>
       ${a.hidden ? `<span class="pill bad">${t("hidden")}</span>` : ""}
+      <button class="round" data-feat="${esc(a.slug)}" data-on="${a.featured ? 1 : 0}" aria-label="${t("feature")}" title="${t("feature")}">${ic("star", "width:18px;height:18px" + (a.featured ? ";fill:#f5a524;stroke:#f5a524" : ""))}</button>
       <button class="round" data-hide="${esc(a.slug)}" data-hidden="${a.hidden ? 1 : 0}" aria-label="${a.hidden ? t("show") : t("hide")}">${ic(a.hidden ? "eye" : "eyeoff", "width:18px;height:18px")}</button>
       <button class="round" data-aud="${esc(a.slug)}" aria-label="${t("audience")}">${ic("people", "width:18px;height:18px")}</button>
       <button class="round" data-delapp="${esc(a.slug)}" aria-label="${t("delete")}">${ic("trash", "width:18px;height:18px")}</button></div>`).join("")}</div>`
@@ -493,6 +636,7 @@ const layer = () => $("#layer");
 function closeLayer() {
   const box = layer().querySelector(".win");
   if (box) S.openApp = null;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   layer().innerHTML = "";
 }
 function sheet(body) {
@@ -500,11 +644,22 @@ function sheet(body) {
   const f = layer().querySelector("input, textarea");
   if (f) setTimeout(() => f.focus(), 50);
 }
-function signinSheet() {
-  sheet(`<h2>${t("signin_t")}</h2><p>${t("signin_s")}</p>
-    <button class="gbtn" data-act="google">${googleLogo()} ${t("signin_google")}</button>
-    <button class="btn soft" style="width:100%" data-x>${t("not_now")}</button>
-    <p class="note">${t("signin_note")}</p>`);
+function langSheet() {
+  sheet(`<h2>${t("language")}</h2><div class="menu">${LANGS.map((l) => `<button data-lang="${l}" class="${S.lang === l ? "on" : ""}" lang="${l}"><span class="lname">${LANG_NAMES[l]}</span>${S.lang === l ? ic("check") : ""}</button>`).join("")}</div>`);
+}
+// How to put YanOS on the home screen, for the device in hand.
+function installSheet() {
+  if (S.installEvt) { const ev = S.installEvt; S.installEvt = null; ev.prompt(); return; }
+  const ua = navigator.userAgent;
+  const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const iphone = /iPhone|iPod/.test(ua), android = /Android/.test(ua);
+  const mac = !ipad && /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua);
+  const [dev, steps] = iphone ? ["iPhone", ["ins_ios_1", "ins_ios_2", "ins_ios_3"]] : ipad ? ["iPad", ["ins_ipad_1", "ins_ios_2", "ins_ios_3"]]
+    : android ? ["Android", ["ins_and_1", "ins_and_2"]] : mac ? ["Mac", ["ins_mac_1"]] : [t("computer"), ["ins_pc_1", "ins_pc_2"]];
+  sheet(`<h2>${t("install")}</h2><p>${t("install_why")}</p>
+    <span class="pill">${ic(iphone || android ? "phone" : "monitor", "width:13px;height:13px")} ${esc(dev)}</span>
+    <ol class="steps">${steps.map((k, i) => `<li><span class="n">${i + 1}</span><span>${t(k)}</span></li>`).join("")}</ol>
+    <button class="btn pri" style="width:100%" data-x>${t("ok")}</button>`);
 }
 function ask(title, value = "", hint = "") {
   return new Promise((resolve) => {
@@ -634,7 +789,6 @@ async function uploadFiles(files, music) {
 
 // ===== Telegram link =====
 async function linkTelegram() {
-  if (!signedIn()) return signinSheet();
   const w = window.open("about:blank", "_blank");
   try {
     const { url } = await api("tg/link", { method: "POST" });
@@ -709,7 +863,7 @@ if ("mediaSession" in navigator) {
 }
 
 // ===== the app box: an app runs in a sealed frame on another address =====
-function openApp(slug) {
+function openApp(slug, full) {
   const a = (S.apps || []).find((x) => x.slug === slug);
   if (!a) return;
   prefs.recent = [slug, ...prefs.recent.filter((s) => s !== slug)].slice(0, 12);
@@ -722,10 +876,25 @@ function openApp(slug) {
   layer().innerHTML = `<div class="box" data-x><div class="win glass" style="background:var(--glass-strong)">
     <header><button class="round" data-x aria-label="${t("close")}">${ic("back")}</button>${appIcon(a, 38)}
       <div class="ttl"><b>${esc(L(a.name))}</b><span class="lock">${ic("lock")} ${t("in_box")}<span class="long">&nbsp;· ${t("in_box_s")}</span></span></div>
+      <button class="round" data-act="full" aria-label="${t("full_screen")}" title="${t("full_screen")}">${ic("expand")}</button>
       <button class="round" data-act="appinfo" aria-label="${t("about_app")}">${ic("info")}</button><button class="round" data-x aria-label="${t("close")}">${ic("close")}</button></header>
     ${a.needs === "desktop" && matchMedia("(max-width: 700px)").matches ? `<div class="waiting" style="margin:0 12px 8px;background:var(--fill)">${ic("info", "width:18px;height:18px")}<span>${t("needs_desktop")}</span></div>` : ""}
-    ${frame}</div></div>`;
+    ${frame}
+    <div class="fullbar glass"><button class="round" data-act="full" aria-label="${t("exit_full")}" title="${t("exit_full")}">${ic("shrink", "width:20px;height:20px")}</button><button class="round" data-x aria-label="${t("close")}">${ic("close", "width:20px;height:20px")}</button></div></div></div>`;
+  if (full) setFull(true);
 }
+// Full screen: the app takes the whole window; where the browser allows it, the whole display.
+function setFull(on) {
+  const box = layer().querySelector(".box");
+  if (!box) return;
+  box.classList.toggle("full", on);
+  const fs = document.fullscreenElement || document.webkitFullscreenElement;
+  if (on && !fs) { const go = box.requestFullscreen || box.webkitRequestFullscreen; if (go) Promise.resolve(go.call(box, { navigationUI: "hide" })).catch(() => {}); }
+  if (!on && fs) { const ex = document.exitFullscreen || document.webkitExitFullscreen; if (ex) Promise.resolve(ex.call(document)).catch(() => {}); }
+}
+const fsChange = () => { if (!(document.fullscreenElement || document.webkitFullscreenElement)) { const b = layer().querySelector(".box.full"); if (b && b.dataset.fs) b.classList.remove("full"); } else { const b = layer().querySelector(".box.full"); if (b) b.dataset.fs = "1"; } };
+document.addEventListener("fullscreenchange", fsChange);
+document.addEventListener("webkitfullscreenchange", fsChange);
 function appInfo() {
   const a = S.openApp;
   if (!a) return;
@@ -741,10 +910,14 @@ function appInfo() {
 }
 
 window.addEventListener("message", async (e) => {
-  const fr = document.querySelector(".win iframe");
-  if (!fr || e.source !== fr.contentWindow || e.origin !== CFG.apps || !S.openApp) return;
   const d = e.data;
-  if (!d || d.yanos !== "sdk") return;
+  if (!d || d.yanos !== "sdk" || e.origin !== CFG.apps) return;
+  if ([...document.querySelectorAll(".live iframe")].some((f) => f.contentWindow === e.source)) {   // a preview in the store: it gets nothing of yours
+    if (d.id) e.source.postMessage({ yanos: "sdk-reply", id: d.id, ok: true, result: d.method === "hello" ? { user: { name: "Guest", lang: S.lang }, lang: S.lang, theme: isDark() ? "dark" : "light", preview: true } : d.method === "storage.get" ? null : { ok: true } }, e.origin);
+    return;
+  }
+  const fr = document.querySelector(".win iframe");
+  if (!fr || e.source !== fr.contentWindow || !S.openApp) return;
   const slug = S.openApp.slug;
   const reply = (ok, result, error) => { if (d.id) e.source.postMessage({ yanos: "sdk-reply", id: d.id, ok, result, error }, e.origin); };
   const lk = (k) => `yanos.app.${slug}.${k}`;
@@ -762,16 +935,6 @@ window.addEventListener("message", async (e) => {
         if (!signedIn()) { args.value == null ? localStorage.removeItem(lk(key)) : localStorage.setItem(lk(key), JSON.stringify(args.value)); return reply(true, { ok: true }); }
         await api(`apps/${slug}/data/${encodeURIComponent(key)}`, { method: "PUT", body: JSON.stringify(args.value ?? null) });
         return reply(true, { ok: true });
-      }
-      case "scores.submit": {
-        const board = String(args.board || "main").slice(0, 40);
-        if (!signedIn()) { const k = lk("best:" + board), cur = JSON.parse(localStorage.getItem(k) || "null"); const best = cur == null ? args.score : Math[args.lower ? "min" : "max"](cur, args.score); localStorage.setItem(k, JSON.stringify(best)); return reply(true, { best }); }
-        return reply(true, await api(`apps/${slug}/scores?board=${encodeURIComponent(board)}&lower=${args.lower ? 1 : 0}`, { method: "POST", body: { score: args.score } }));
-      }
-      case "scores.top": {
-        if (!signedIn()) return reply(true, { top: [] });
-        const board = String(args.board || "main").slice(0, 40);
-        return reply(true, await api(`apps/${slug}/scores?board=${encodeURIComponent(board)}&lower=${args.lower ? 1 : 0}`));
       }
       case "haptic": if (navigator.vibrate) navigator.vibrate(args.kind === "heavy" ? 30 : args.kind === "medium" ? 18 : 8); return;
       case "close": return closeLayer();
@@ -843,10 +1006,12 @@ async function devPick(file) {
     if (!nm.ru && !nm.en) return toast(t("err_no_name"), true);
     const d = $("#ad").value.trim();
     const header = {
-      slug: $("#as").value.trim().toLowerCase(), name: { ru: nm.ru || nm.en, en: nm.en || nm.ru },
-      descr: d ? { ru: S.lang === "ru" ? d : descr.ru || d, en: S.lang === "en" ? d : descr.en || d } : descr,
+      slug: $("#as").value.trim().toLowerCase(), name: { ...name, ru: nm.ru || nm.en, en: nm.en || nm.ru },
+      descr: d && d !== L(descr) ? { ...descr, [S.lang]: d, en: descr.en || d } : descr,
       icon: $("#ai").value.trim() || iconFile || "", color: $("#ac").value, category: $("#acat").value,
       needs: man.needs === "desktop" || man.needs === "phone" ? man.needs : null, credits: man.credits || null,
+      shots: Array.isArray(man.screenshots) ? man.screenshots.map(String).filter((x) => files.some((f) => f.path === x)).slice(0, 6) : [],
+      appVersion: typeof man.version === "string" || typeof man.version === "number" ? String(man.version).slice(0, 20) : null,
       files: files.map((f) => ({ path: f.path, size: f.data.length, type: "" })),
     };
     const hb = new TextEncoder().encode(JSON.stringify(header));
@@ -869,22 +1034,26 @@ async function devPick(file) {
 // ===== render =====
 function render() {
   applyTheme();
-  const screens = { home, apps: appsScreen, drive: driveScreen, music: musicScreen, settings: settingsScreen, dev: devScreen, admin: adminScreen };
+  const out = !S.authReady || !signedIn();
+  document.body.classList.toggle("out", out);
   const main = $("#main");
+  if (out) {
+    main.innerHTML = !S.authReady ? splash() : S.me && S.me.banned ? outScreen("banned") : S.user && S.offline ? outScreen("offline") : welcome();
+    $("#mini").innerHTML = ""; $("#upd").innerHTML = "";
+    return;
+  }
+  const screens = { home, apps: appsScreen, app: appScreen, drive: driveScreen, music: musicScreen, settings: settingsScreen, dev: devScreen, admin: adminScreen };
   const keep = document.activeElement && document.activeElement.id;
   const caret = keep && document.activeElement.selectionStart;
   main.innerHTML = (screens[S.tab] || home)();
   if (keep && (keep === "q" || keep === "dq")) { const n = $("#" + keep); if (n) { n.focus(); try { n.setSelectionRange(caret, caret); } catch { /* not text */ } } }
-  const current = S.tab === "dev" || S.tab === "admin" ? "apps" : S.tab;
-  const nav = TABS.map(([k, l, g]) => `<button class="${current === k ? "on" : ""}" data-tab="${k}" aria-label="${t(l)}"${current === k ? ' aria-current="page"' : ""}>${ic(g)}<span>${t(l)}</span></button>`).join("");
-  $("#bar").innerHTML = nav;
-  $("#railnav").innerHTML = nav;
-  $("#railme").innerHTML = signedIn()
-    ? `<div class="item" style="padding:10px">${S.me.photo ? `<img class="avatar" src="${esc(S.me.photo)}" alt="" referrerpolicy="no-referrer" style="width:38px;height:38px;object-fit:cover">` : `<div class="avatar" style="width:38px;height:38px;font-size:16px">${esc((firstName() || "?")[0])}</div>`}<div class="tx"><b>${esc(S.me.name || "")}</b><span>${linked() ? "Google · Telegram" : "Google"}</span></div></div>`
-    : S.authReady ? `<button class="btn pri" style="width:100%" data-act="signin">${t("signin")}</button>` : "";
+  renderBar();
+  $("#railme").innerHTML = `<div class="item" style="padding:10px">${S.me.photo ? `<img class="avatar" src="${esc(S.me.photo)}" alt="" referrerpolicy="no-referrer" style="width:38px;height:38px;object-fit:cover">` : `<div class="avatar" style="width:38px;height:38px;font-size:16px">${esc((firstName() || "?")[0])}</div>`}<div class="tx"><b>${esc(S.me.name || "")}</b><span>${linked() ? "Google · Telegram" : "Google"}</span></div></div>`;
   const P = S.player, tr = P.queue[P.i];
   $("#mini").innerHTML = tr && S.tab !== "music" && !(S.tab === "home" && linked()) ? `<div class="mini glass ${P.playing ? "" : "paused"}" data-tab="music">${tr.thumb ? `<img class="art" src="${esc(tr.thumb)}" alt="" style="object-fit:cover">` : `<span class="art"></span>`}<div class="t"><b>${esc(trackTitle(tr))}</b><span>${esc(trackArtist(tr))}</span></div>
       <button class="round" data-act="play" aria-label="${t("play")}">${ic(P.playing ? "pause" : "play")}</button><button class="round" data-act="next" aria-label="${t("next")}">${ic("next")}</button><div class="prog"><i style="width:${P.dur ? (P.pos / P.dur) * 100 : 0}%"></i></div></div>` : "";
+  $("#upd").innerHTML = S.upd && !S.updHide ? `<div class="updbar glass" role="status"><span class="badge" style="background:${grad("blue")}">${ic("sparkle", "width:20px;height:20px")}</span>
+      <div class="tx"><b>${t("upd_ready_t", S.upd)}</b><span>${t("upd_ready_s")}</span></div><button class="btn pri sm" data-act="doupdate">${t("update_now")}</button><button class="round" data-act="updlater" aria-label="${t("later")}">${ic("close", "width:18px;height:18px")}</button></div>` : "";
   const q = $("#q");
   if (q) q.oninput = (e) => { S.q = e.target.value; render(); };
   const dq = $("#dq");
@@ -898,13 +1067,100 @@ function render() {
     drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); devPick(e.dataTransfer.files[0]); };
   }
 }
-function go(tab) {
-  if (tab === S.tab) return;
+
+// The tab bar: icons with their names under them, a glass lens behind the open tab. Slide a finger along it to switch.
+let barSig = "";
+const tabName = (k, l) => (STRS[S.lang] && STRS[S.lang]["tab_" + k]) || t(l);   // a shorter word where the full one doesn't fit a tab
+const navHtml = () => TABS.map(([k, l, g]) => `<button data-tab="${k}" aria-label="${esc(t(l) + (needsTg(k) ? " · " + t("needs_tg") : ""))}"><span class="ico">${ic(g)}${needsTg(k) ? `<span class="lk">${ic("lock")}</span>` : ""}</span><span class="lb">${tabName(k, l)}</span></button>`).join("");
+function renderBar() {
+  const bar = $("#bar"), rail = $("#railnav");
+  const sig = S.lang + linked();
+  if (sig !== barSig) { bar.innerHTML = `<i class="lens" aria-hidden="true"></i>` + navHtml(); rail.innerHTML = navHtml(); barSig = sig; requestAnimationFrame(fitLabels); }
+  const cur = { dev: "apps", admin: "apps", app: "apps" }[S.tab] || S.tab;
+  bar.style.setProperty("--i", Math.max(0, TABS.findIndex(([k]) => k === cur)));
+  for (const b of document.querySelectorAll("#bar button, #railnav button")) {
+    const on = b.dataset.tab === cur;
+    b.classList.toggle("on", on);
+    if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  }
+}
+// Like iOS: a name too long for its tab gets a little smaller instead of being cut.
+function fitLabels() {
+  for (const lb of document.querySelectorAll("#bar .lb")) {
+    lb.style.fontSize = "";
+    let f = parseFloat(getComputedStyle(lb).fontSize);
+    while (lb.scrollWidth > lb.clientWidth + 0.5 && f > 8.5) { f -= 0.5; lb.style.fontSize = f + "px"; }
+  }
+}
+let fitT;
+window.addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(fitLabels, 150); });
+(function scrub() {
+  const bar = $("#bar");
+  let d = null;
+  const slot = (x) => Math.min(TABS.length - 1, Math.max(0, Math.floor((x - d.r.left - 5) / d.w)));
+  bar.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const r = bar.getBoundingClientRect();
+    d = { r, w: (r.width - 10) / TABS.length, x0: e.clientX, id: e.pointerId, moved: false, hot: -1 };
+    bar.classList.add("press");
+  });
+  bar.addEventListener("pointermove", (e) => {
+    if (!d || e.pointerId !== d.id) return;
+    if (!d.moved) {
+      if (Math.abs(e.clientX - d.x0) < 8) return;
+      d.moved = true;
+      try { bar.setPointerCapture(e.pointerId); } catch { /* fine without */ }
+      bar.classList.add("drag");
+    }
+    bar.style.setProperty("--x", Math.min(d.r.width - 10 - d.w, Math.max(0, e.clientX - d.r.left - 5 - d.w / 2)) + "px");
+    const i = slot(e.clientX);
+    if (i !== d.hot) {
+      d.hot = i;
+      bar.querySelectorAll("button").forEach((b, j) => b.classList.toggle("hot", j === i));
+      if (navigator.vibrate) navigator.vibrate(4);
+    }
+  });
+  const end = (e) => {
+    if (!d || e.pointerId !== d.id) return;
+    const { moved, hot } = d;
+    d = null;
+    bar.classList.remove("press", "drag");
+    bar.querySelectorAll(".hot").forEach((b) => b.classList.remove("hot"));
+    if (moved && e.type === "pointerup" && hot >= 0) go(TABS[hot][0]);
+  };
+  bar.addEventListener("pointerup", end);
+  bar.addEventListener("pointercancel", end);
+  bar.addEventListener("lostpointercapture", end);
+})();
+
+function go(tab, slug) {
+  if (tab === S.tab && (tab !== "app" || slug === S.appSlug)) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   S.tab = tab;
-  history.replaceState(null, "", tab === "home" ? location.pathname + location.search : "#" + tab);
+  if (tab === "app") S.appSlug = slug;
+  history.replaceState(null, "", tab === "home" ? location.pathname + location.search : "#" + tab + (tab === "app" ? "/" + slug : ""));
   render();
   window.scrollTo({ top: 0 });
 }
+
+// ===== updates: the app is network-first, so a reload brings the newest files; this says when there is one =====
+const newer = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+let lastCheck = 0;
+async function checkUpdate(manual) {
+  lastCheck = Date.now();
+  if (manual) { S.updState = "checking"; render(); }
+  try {
+    const v = S.demo ? CFG.version : (await (await fetch("/version.json?t=" + Date.now(), { cache: "no-store" })).json()).version;
+    if (newer(v, CFG.version)) { S.upd = v; S.updState = null; } else S.updState = manual ? "latest" : S.updState;
+  } catch { S.updState = null; if (manual) toast(t("offline"), true); }
+  render();
+}
+async function applyUpdate() {
+  toast(t("updating"));
+  try { const reg = navigator.serviceWorker && (await navigator.serviceWorker.getRegistration()); if (reg) await reg.update(); } catch { /* reload anyway */ }
+  try { for (const k of await caches.keys()) await caches.delete(k); } catch { /* reload anyway */ }
+  location.reload();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastCheck > 3 * 3600 * 1000) checkUpdate(false); });
 
 document.addEventListener("click", async (e) => {
   const el = (s) => e.target.closest(s);
@@ -919,8 +1175,13 @@ document.addEventListener("click", async (e) => {
   if (a) {
     e.stopPropagation();
     const act = a.dataset.act;
-    if (act === "signin") return signinSheet();
-    if (act === "google") return signIn();
+    if (act === "signin" || act === "google") return signIn();
+    if (act === "retry") { S.authReady = false; render(); await loadMe(); S.authReady = true; render(); return loadApps(); }
+    if (act === "langs") return langSheet();
+    if (act === "full") { const b = layer().querySelector(".box"); return setFull(!(b && b.classList.contains("full"))); }
+    if (act === "checkupd") return checkUpdate(true);
+    if (act === "doupdate") return applyUpdate();
+    if (act === "updlater") { S.updHide = true; return render(); }
     if (act === "signout") return signOutNow();
     if (act === "play") return togglePlay();
     if (act === "next") return skip(1);
@@ -941,14 +1202,13 @@ document.addEventListener("click", async (e) => {
     if (act === "issue") return window.open(CFG.repo + "/issues/new/choose", "_blank", "noopener");
     if (act === "devdocs") return window.open(CFG.repo + "/blob/main/docs/APPS.md", "_blank", "noopener");
     if (act === "site") return window.open(CFG.site, "_blank", "noopener");
-    if (act === "legacy") return window.open(CFG.legacy, "_blank", "noopener");
-    if (act === "install") {
-      if (S.installEvt) { S.installEvt.prompt(); S.installEvt = null; return; }
-      return sheet(`<h2>${t("install")}</h2><p class="install-ios">${t(/iphone|ipad|ipod/i.test(navigator.userAgent) ? "install_ios" : "install_other")}</p><button class="btn pri" style="width:100%" data-x>${t("ok")}</button>`);
-    }
+    if (act === "install") return installSheet();
     return;
   }
   if (el("[data-open]")) return openApp(el("[data-open]").dataset.open);
+  if (el("[data-full]")) return openApp(el("[data-full]").dataset.full, true);
+  if (el("[data-save]")) return toggleSaved(el("[data-save]").dataset.save);
+  if (el("[data-app]")) return go("app", el("[data-app]").dataset.app);
   if (el("[data-delapp]")) {
     const slug = el("[data-delapp]").dataset.delapp;
     if (!(await confirmSheet(t("delete_app_q"), slug, t("delete")))) return;
@@ -960,6 +1220,11 @@ document.addEventListener("click", async (e) => {
     let reason = "";
     if (!banned) { reason = await ask(t("block_q"), "", t("block_s")); if (reason === null) return; }
     try { await api("admin/users/" + b.dataset.ban, { method: "PATCH", body: { banned: !banned, reason } }); S.admin.users = null; render(); } catch (err) { toast(errText(err), true); }
+    return;
+  }
+  if (el("[data-feat]")) {
+    const b = el("[data-feat]");
+    try { await api("admin/apps/" + b.dataset.feat, { method: "PATCH", body: { featured: b.dataset.on !== "1" } }); S.admin.apps = null; render(); loadApps(); } catch (err) { toast(errText(err), true); }
     return;
   }
   if (el("[data-hide]")) {
@@ -986,18 +1251,32 @@ document.addEventListener("click", async (e) => {
   if (el("[data-theme]")) { prefs.theme = el("[data-theme]").dataset.theme; savePrefs(); return render(); }
   if (el("[data-acc]")) { prefs.accent = el("[data-acc]").dataset.acc; savePrefs(); return render(); }
   if (el("[data-lang]")) {
-    S.lang = prefs.lang = el("[data-lang]").dataset.lang; savePrefs(); render();
+    await useLang(el("[data-lang]").dataset.lang);
+    prefs.lang = S.lang; savePrefs(); closeLayer(); barSig = ""; render();
     if (signedIn() && !S.demo) api("me", { method: "PATCH", body: { lang: S.lang } }).catch(() => {});
   }
 });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && layer().innerHTML) closeLayer(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !layer().innerHTML) return;
+  const b = layer().querySelector(".box.full");
+  if (b && !document.fullscreenElement) return setFull(false);
+  if (!b) closeLayer();
+});
 window.addEventListener("dragover", (e) => { if (S.tab === "drive" && linked()) e.preventDefault(); });
 window.addEventListener("drop", (e) => { if (S.tab === "drive" && linked() && e.dataTransfer.files.length) { e.preventDefault(); uploadFiles([...e.dataTransfer.files], false); } });
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); S.installEvt = e; });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
-window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h && h !== S.tab) { S.tab = h; render(); } });
+const fromHash = () => { const [tab, slug] = decodeURIComponent(location.hash.slice(1)).split("/"); return { tab: TABS.some(([k]) => k === tab) || ["dev", "admin", "app"].includes(tab) ? tab : "home", slug: slug || null }; };
+window.addEventListener("hashchange", () => { const h = fromHash(); if (h.tab !== S.tab || h.slug !== S.appSlug) { S.tab = h.tab; S.appSlug = h.slug; render(); } });
 
 // ===== demo mode (?demo): made-up data, for screenshots and for a look without signing in =====
+const DEMO_DESCR = {
+  phototools: "Collages, frames and quick edits for your photos — right in the browser.", "notes-pro": "Notes with folders, checklists and search.",
+  "star-quest": "A calm space puzzle: connect the stars into constellations.", "pixel-paint": "Draw pixel art and export it as PNG.",
+  budget: "Track spending by category and see where the month went.", "json-lab": "Format, validate and compare JSON.",
+  "chess-mini": "Quick chess against a friend on one screen.", habits: "Build habits with streaks and gentle reminders.",
+};
+let demoCol = ["phototools", "budget", "pixel-paint", "habits", "notes-pro"];
 const DEMO = {
   me: { uid: "demo", name: "Alex Morgan", email: "alex@example.com", photo: null, tg: { name: "Alex" }, admin: true, banned: false },
   apps: [
@@ -1005,7 +1284,9 @@ const DEMO = {
     ["star-quest", "Star Quest", "Звёздный квест", "🌌", "night", "games"], ["pixel-paint", "Pixel Paint", "Пиксель-арт", "🎨", "violet", "create"],
     ["budget", "Budget", "Бюджет", "💸", "green", "life"], ["json-lab", "JSON Lab", "JSON Lab", "🧪", "teal", "dev"],
     ["chess-mini", "Chess Mini", "Шахматы", "♟️", "slate", "games"], ["habits", "Habits", "Привычки", "✅", "lime", "life"],
-  ].map(([slug, en, ru, icon, color, category]) => ({ slug, name: { en, ru }, descr: { en: "A demo app", ru: "Демо-приложение" }, icon, color, category, url: "", size: 180000, updated: 1798300000, mine: slug === "star-quest", private: slug === "habits" })),
+  ].map(([slug, en, ru, icon, color, category], i) => ({ slug, name: { en, ru }, descr: { en: DEMO_DESCR[slug] || "A demo app", ru: "Демо-приложение" }, icon, color, category, url: "", size: 180000 + i * 91000,
+      created: 1798300000 - i * 86400, updated: 1798300000 - i * 3600, mine: slug === "star-quest", private: slug === "habits", featured: ["phototools", "star-quest", "budget"].includes(slug),
+      appVersion: ["1.5", "2.0", "1.1", "3.2", "1.0", "0.9", "1.4", "2.1"][i], shots: [], credits: { by: slug === "phototools" ? "Marat" : "YanOS Labs", license: "MIT" }, needs: slug === "json-lab" ? "desktop" : null })),
   files: [["Photos", 248], ["Documents", 64], ["Projects", 12]].map(([name, n]) => ({ name, n })),
   list: [["Trip to the mountains.zip", "application/zip", 1.4e9], ["Lease agreement.pdf", "application/pdf", 380e3], ["IMG_2041.jpg", "image/jpeg", 3.1e6],
     ["Budget 2027.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", 92e3], ["Voice note.ogg", "audio/ogg", 1.2e6], ["Presentation.pptx", "application/vnd.ms-powerpoint", 8.4e6]]
@@ -1016,7 +1297,8 @@ const DEMO = {
 async function demoApi(path, method) {
   await new Promise((r) => setTimeout(r, 120));
   if (path === "me") return DEMO.me;
-  if (path === "apps") return { apps: DEMO.apps };
+  if (path === "apps") return { apps: DEMO.apps.map((a) => ({ ...a, saved: demoCol.includes(a.slug) })), collection: demoCol };
+  if (/^apps\/[\w-]+\/collection$/.test(path)) { const slug = path.split("/")[1]; demoCol = method === "PUT" ? [slug, ...demoCol.filter((x) => x !== slug)] : demoCol.filter((x) => x !== slug); return { ok: true }; }
   if (path.startsWith("drive?")) return { folder: "", folders: S.drive.folder ? [] : DEMO.files, files: S.drive.folder ? DEMO.list.slice(0, 2) : DEMO.list, usage: { n: 1062, size: 5.05e9 } };
   if (path === "music") return { tracks: DEMO.tracks };
   if (path === "admin/users") return { users: [["Alex Morgan", "alex@example.com", 1062, true, false], ["Sam Lee", "sam@example.com", 34, true, false], ["Jordan Kim", "jordan@example.com", 0, false, false], ["Spam Bot", "bot@example.net", 0, false, true]]
@@ -1033,8 +1315,9 @@ function demoFrame(a) {
 }
 
 // ===== start =====
-if (location.hash.length > 1) S.tab = location.hash.slice(1);
-if (!["home", "apps", "drive", "music", "settings", "dev", "admin"].includes(S.tab)) S.tab = "home";
+({ tab: S.tab, slug: S.appSlug } = fromHash());
+await useLang(LANGS.includes(prefs.lang) ? prefs.lang : guessLang());
 render();
 initAuth();
 if ("serviceWorker" in navigator && !S.demo && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
+setTimeout(() => checkUpdate(false), 6000);

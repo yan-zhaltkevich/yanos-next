@@ -122,6 +122,7 @@ async function verifyIdToken(token, env) {
   const t = now(), project = env.FIREBASE_PROJECT;
   if (body.aud !== project || body.iss !== `https://securetoken.google.com/${project}`) return null;
   if (!(body.exp > t) || !(body.iat <= t + 300) || !body.sub || typeof body.sub !== "string" || body.sub.length > 128) return null;
+  if (!body.firebase || body.firebase.sign_in_provider !== "google.com") return null;   // YanOS accounts are Google accounts
   return body;
 }
 
@@ -194,32 +195,91 @@ function folderOf(s) {   // "a/b/c": no empty parts, no "." or "..", no control 
 }
 
 const T = {
-  ru: {
-    linked: (n) => `Готово, Telegram подключён к YanOS ✅\nТеперь отправляйте сюда файлы и музыку — они появятся в Диске и в Музыке.` + (n ? `\n\nИз YanOS 1 перенесено файлов: ${n}.` : ""),
-    expired: "Ссылка устарела. Откройте YanOS → Настройки → Telegram и подключите ещё раз.",
-    hello: (app) => `Это бот YanOS.\nОткройте YanOS: ${app}\n\nВойдите через Google и подключите Telegram в Настройках — тогда всё, что вы пришлёте сюда, попадёт в ваш Диск.`,
-    saved: "✓ Сохранено в Диске YanOS",
-    savedMusic: "✓ Добавлено в Музыку YanOS",
-    needLink: (app) => `Чтобы сохранять файлы, войдите в YanOS и подключите Telegram в Настройках: ${app}`,
-    banned: "Доступ к YanOS для этого аккаунта закрыт.",
-  },
   en: {
-    linked: (n) => `Done, Telegram is linked to YanOS ✅\nSend files and music here — they show up in Drive and Music.` + (n ? `\n\nFiles moved over from YanOS 1: ${n}.` : ""),
+    confirm: (who) => `Link this Telegram to the YanOS account “${who}”?\n\nOnly press Link if you opened this link yourself from YanOS.`,
+    link: "✅ Link", cancel: "Cancel", cancelled: "Cancelled. Nothing was linked.",
+    linked: (n) => `Done, Telegram is linked to YanOS ✅\nSend files and music here — they show up in Drive and Music.` + (n ? `\n\nFiles added to your Drive: ${n}.` : ""),
     expired: "This link has expired. Open YanOS → Settings → Telegram and link again.",
     hello: (app) => `This is the YanOS bot.\nOpen YanOS: ${app}\n\nSign in with Google and link Telegram in Settings — then everything you send here lands in your Drive.`,
-    saved: "✓ Saved to YanOS Drive",
-    savedMusic: "✓ Added to YanOS Music",
+    saved: "✓ Saved to YanOS Drive", savedMusic: "✓ Added to YanOS Music",
     needLink: (app) => `To keep files, sign in to YanOS and link Telegram in Settings: ${app}`,
     banned: "YanOS is closed for this account.",
   },
+  ru: {
+    confirm: (who) => `Подключить этот Telegram к аккаунту YanOS «${who}»?\n\nНажимайте «Подключить», только если вы сами открыли эту ссылку в YanOS.`,
+    link: "✅ Подключить", cancel: "Отмена", cancelled: "Отменено. Ничего не подключено.",
+    linked: (n) => `Готово, Telegram подключён к YanOS ✅\nТеперь отправляйте сюда файлы и музыку — они появятся в Диске и в Музыке.` + (n ? `\n\nВ ваш Диск добавлено файлов: ${n}.` : ""),
+    expired: "Ссылка устарела. Откройте YanOS → Настройки → Telegram и подключите ещё раз.",
+    hello: (app) => `Это бот YanOS.\nОткройте YanOS: ${app}\n\nВойдите через Google и подключите Telegram в Настройках — тогда всё, что вы пришлёте сюда, попадёт в ваш Диск.`,
+    saved: "✓ Сохранено в Диске YanOS", savedMusic: "✓ Добавлено в Музыку YanOS",
+    needLink: (app) => `Чтобы сохранять файлы, войдите в YanOS и подключите Telegram в Настройках: ${app}`,
+    banned: "Доступ к YanOS для этого аккаунта закрыт.",
+  },
+  uk: {
+    confirm: (who) => `Підключити цей Telegram до акаунта YanOS «${who}»?\n\nНатискайте «Підключити», лише якщо ви самі відкрили це посилання в YanOS.`,
+    link: "✅ Підключити", cancel: "Скасувати", cancelled: "Скасовано. Нічого не підключено.",
+    linked: (n) => `Готово, Telegram підключено до YanOS ✅\nТепер надсилайте сюди файли й музику — вони з’являться в Диску та Музиці.` + (n ? `\n\nДо вашого Диска додано файлів: ${n}.` : ""),
+    expired: "Посилання застаріло. Відкрийте YanOS → Налаштування → Telegram і підключіть ще раз.",
+    hello: (app) => `Це бот YanOS.\nВідкрийте YanOS: ${app}\n\nУвійдіть через Google і підключіть Telegram у Налаштуваннях — тоді все, що ви надішлете сюди, потрапить у ваш Диск.`,
+    saved: "✓ Збережено в Диску YanOS", savedMusic: "✓ Додано в Музику YanOS",
+    needLink: (app) => `Щоб зберігати файли, увійдіть у YanOS і підключіть Telegram у Налаштуваннях: ${app}`,
+    banned: "Доступ до YanOS для цього акаунта закрито.",
+  },
+  pl: {
+    confirm: (who) => `Połączyć ten Telegram z kontem YanOS „${who}”?\n\nNaciśnij „Połącz” tylko wtedy, gdy ten link otwarto z Twojego YanOS.`,
+    link: "✅ Połącz", cancel: "Anuluj", cancelled: "Anulowano. Nic nie zostało połączone.",
+    linked: (n) => `Gotowe, Telegram jest połączony z YanOS ✅\nWysyłaj tu pliki i muzykę — pojawią się w Dysku i Muzyce.` + (n ? `\n\nDodano plików do Twojego Dysku: ${n}.` : ""),
+    expired: "Ten link wygasł. Otwórz YanOS → Ustawienia → Telegram i połącz ponownie.",
+    hello: (app) => `To jest bot YanOS.\nOtwórz YanOS: ${app}\n\nZaloguj się przez Google i połącz Telegram w Ustawieniach — wtedy wszystko, co tu wyślesz, trafi do Twojego Dysku.`,
+    saved: "✓ Zapisano w Dysku YanOS", savedMusic: "✓ Dodano do Muzyki YanOS",
+    needLink: (app) => `Aby zapisywać pliki, zaloguj się do YanOS i połącz Telegram w Ustawieniach: ${app}`,
+    banned: "Dostęp do YanOS dla tego konta jest zamknięty.",
+  },
+  de: {
+    confirm: (who) => `Dieses Telegram mit dem YanOS-Konto „${who}“ verbinden?\n\nTippe nur auf „Verbinden“, wenn du diesen Link selbst in YanOS geöffnet hast.`,
+    link: "✅ Verbinden", cancel: "Abbrechen", cancelled: "Abgebrochen. Es wurde nichts verbunden.",
+    linked: (n) => `Fertig, Telegram ist mit YanOS verbunden ✅\nSchick Dateien und Musik hierher — sie erscheinen in Drive und Musik.` + (n ? `\n\nZu deinem Drive hinzugefügte Dateien: ${n}.` : ""),
+    expired: "Dieser Link ist abgelaufen. Öffne YanOS → Einstellungen → Telegram und verbinde erneut.",
+    hello: (app) => `Das ist der YanOS-Bot.\nYanOS öffnen: ${app}\n\nMelde dich mit Google an und verbinde Telegram in den Einstellungen — dann landet alles, was du hierher schickst, in deinem Drive.`,
+    saved: "✓ In YanOS Drive gespeichert", savedMusic: "✓ Zu YanOS Musik hinzugefügt",
+    needLink: (app) => `Um Dateien zu speichern, melde dich bei YanOS an und verbinde Telegram in den Einstellungen: ${app}`,
+    banned: "YanOS ist für dieses Konto gesperrt.",
+  },
+  es: {
+    confirm: (who) => `¿Vincular este Telegram con la cuenta de YanOS «${who}»?\n\nPulsa «Vincular» solo si abriste tú este enlace desde YanOS.`,
+    link: "✅ Vincular", cancel: "Cancelar", cancelled: "Cancelado. No se ha vinculado nada.",
+    linked: (n) => `Listo, Telegram está vinculado a YanOS ✅\nEnvía aquí archivos y música: aparecerán en Drive y Música.` + (n ? `\n\nArchivos añadidos a tu Drive: ${n}.` : ""),
+    expired: "Este enlace ha caducado. Abre YanOS → Ajustes → Telegram y vincúlalo de nuevo.",
+    hello: (app) => `Este es el bot de YanOS.\nAbre YanOS: ${app}\n\nInicia sesión con Google y vincula Telegram en Ajustes: así todo lo que envíes aquí irá a tu Drive.`,
+    saved: "✓ Guardado en YanOS Drive", savedMusic: "✓ Añadido a YanOS Música",
+    needLink: (app) => `Para guardar archivos, inicia sesión en YanOS y vincula Telegram en Ajustes: ${app}`,
+    banned: "YanOS está cerrado para esta cuenta.",
+  },
+  zh: {
+    confirm: (who) => `要将此 Telegram 关联到 YanOS 账户“${who}”吗？\n\n只有当这个链接是你自己在 YanOS 中打开的，才点“关联”。`,
+    link: "✅ 关联", cancel: "取消", cancelled: "已取消，未关联任何账户。",
+    linked: (n) => `完成，Telegram 已关联到 YanOS ✅\n把文件和音乐发到这里，它们会出现在云盘和音乐中。` + (n ? `\n\n已添加到你云盘的文件：${n} 个。` : ""),
+    expired: "此链接已过期。请打开 YanOS → 设置 → Telegram 重新关联。",
+    hello: (app) => `这是 YanOS 机器人。\n打开 YanOS：${app}\n\n用 Google 登录并在设置中关联 Telegram，之后你发到这里的所有内容都会进入你的云盘。`,
+    saved: "✓ 已保存到 YanOS 云盘", savedMusic: "✓ 已添加到 YanOS 音乐",
+    needLink: (app) => `要保存文件，请登录 YanOS 并在设置中关联 Telegram：${app}`,
+    banned: "此账户已无法使用 YanOS。",
+  },
 };
-const words = (lang) => (/^(ru|uk|be|kk)/.test(lang || "") ? T.ru : T.en);
+const words = (lang) => {
+  const l = String(lang || "").toLowerCase();
+  if (/^(ru|be|kk)/.test(l)) return T.ru;
+  for (const k of ["uk", "pl", "de", "es", "zh"]) if (l.startsWith(k)) return T[k];
+  return T.en;
+};
+const maskEmail = (e) => { const [a, d] = String(e || "").split("@"); return a && d ? `${a[0]}•••@${d}` : ""; };
 
 async function telegramHook(request, env, ctx) {
   if (request.method !== "POST" || !sameText(request.headers.get("x-telegram-bot-api-secret-token") || "", env.TG_SECRET || "-")) {
     return new Response("forbidden", { status: 403 });
   }
   const update = await request.json().catch(() => null);
+  if (update && update.callback_query) return linkAnswer(env, update.callback_query);
   const m = update && update.message;
   if (!m || !m.from || !m.chat || m.chat.type !== "private") return new Response("ok");
   const w = words(m.from.language_code);
@@ -228,19 +288,14 @@ async function telegramHook(request, env, ctx) {
 
   if (text.startsWith("/start")) {
     const code = text.split(/\s+/)[1];
-    if (code) {
-      const row = await env.DB.prepare("SELECT uid FROM link_codes WHERE code = ? AND exp > ?").bind(code, now()).first();
+    if (code && /^[A-Za-z0-9]{24}$/.test(code)) {
+      // Ask first, and say which YanOS account it is: a link someone else made must not take over this Telegram.
+      const row = await env.DB.prepare("SELECT l.uid, u.name, u.email, u.banned FROM link_codes l JOIN users u ON u.uid = l.uid WHERE l.code = ? AND l.exp > ?").bind(code, now()).first();
       if (!row) { await reply(w.expired); return new Response("ok"); }
-      const u = await env.DB.prepare("SELECT banned FROM users WHERE uid = ?").bind(row.uid).first();
-      if (!u || u.banned) { await reply(w.banned); return new Response("ok"); }
-      const tgName = [m.from.first_name, m.from.last_name].filter(Boolean).join(" ").slice(0, 80) || m.from.username || "Telegram";
-      await env.DB.batch([
-        env.DB.prepare("DELETE FROM link_codes WHERE code = ? OR exp < ?").bind(code, now()),
-        env.DB.prepare("UPDATE users SET tg_id = NULL, tg_name = NULL WHERE tg_id = ? AND uid != ?").bind(m.from.id, row.uid),
-        env.DB.prepare("UPDATE users SET tg_id = ?, tg_name = ? WHERE uid = ?").bind(m.from.id, tgName, row.uid),
-      ]);
-      const moved = await importLegacy(env, row.uid, m.from.id);
-      await reply(w.linked(moved));
+      if (row.banned) { await reply(w.banned); return new Response("ok"); }
+      const who = [row.name, maskEmail(row.email) && `(${maskEmail(row.email)})`].filter(Boolean).join(" ") || "Google";
+      await tg(env, "sendMessage", { chat_id: m.chat.id, text: w.confirm(who),
+        reply_markup: { inline_keyboard: [[{ text: w.link, callback_data: "link:" + code }, { text: w.cancel, callback_data: "nolink" }]] } }).catch(() => {});
       return new Response("ok");
     }
     await reply(w.hello(env.APP_URL));
@@ -256,6 +311,32 @@ async function telegramHook(request, env, ctx) {
   if (!dup) await addFile(env, u.uid, { ...f, folder: "" });
   await reply(f.kind === "music" ? w.savedMusic : w.saved);
   return new Response("ok");
+}
+
+// The Link / Cancel buttons under the question.
+async function linkAnswer(env, q) {
+  const w = words(q.from && q.from.language_code);
+  const msg = q.message;
+  const done = (text) => Promise.all([
+    tg(env, "answerCallbackQuery", { callback_query_id: q.id }).catch(() => {}),
+    msg ? tg(env, "editMessageText", { chat_id: msg.chat.id, message_id: msg.message_id, text }).catch(() => {}) : null,
+  ]).then(() => new Response("ok"));
+  if (!msg || msg.chat.type !== "private" || !q.from || msg.chat.id !== q.from.id) return done(w.cancelled);
+  const data = String(q.data || "");
+  if (!data.startsWith("link:")) return done(w.cancelled);
+  const code = data.slice(5);
+  const row = await env.DB.prepare("SELECT l.uid, u.banned FROM link_codes l JOIN users u ON u.uid = l.uid WHERE l.code = ? AND l.exp > ?").bind(code, now()).first();
+  if (!row) return done(w.expired);
+  if (row.banned) return done(w.banned);
+  const f = q.from;
+  const tgName = [f.first_name, f.last_name].filter(Boolean).join(" ").slice(0, 80) || f.username || "Telegram";
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM link_codes WHERE code = ? OR exp < ?").bind(code, now()),
+    env.DB.prepare("UPDATE users SET tg_id = NULL, tg_name = NULL WHERE tg_id = ? AND uid != ?").bind(f.id, row.uid),
+    env.DB.prepare("UPDATE users SET tg_id = ?, tg_name = ? WHERE uid = ?").bind(f.id, tgName, row.uid),
+  ]);
+  const moved = await importLegacy(env, row.uid, f.id);
+  return done(w.linked(moved));
 }
 
 async function importLegacy(env, uid, tgId) {
@@ -307,7 +388,10 @@ async function api(request, env, ctx, url) {
   if (p === "tg/link" && M === "POST") {
     const u = notBanned(await person(request, env));
     const code = rand(24);
-    await env.DB.prepare("INSERT INTO link_codes (code, uid, exp) VALUES (?, ?, ?)").bind(code, u.uid, now() + LINK_TTL).run();
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM link_codes WHERE uid = ? OR exp < ?").bind(u.uid, now()),
+      env.DB.prepare("INSERT INTO link_codes (code, uid, exp) VALUES (?, ?, ?)").bind(code, u.uid, now() + LINK_TTL),
+    ]);
     return json({ url: `https://t.me/${env.BOT_USERNAME}?start=${code}`, ttl: LINK_TTL });
   }
   if (p === "tg/link" && M === "DELETE") {
@@ -386,7 +470,9 @@ async function drive(request, env, ctx, u, seg, M, url) {
     const size = Number(request.headers.get("content-length") || -1);
     if (!(size > 0)) fail(411, "length_required");
     if (size > UPLOAD_MAX) fail(413, "too_big");
-    const name = cleanName(decodeURIComponent(request.headers.get("x-file-name") || "file"));
+    let name = request.headers.get("x-file-name") || "file";
+    try { name = decodeURIComponent(name); } catch { /* keep it as it came */ }
+    name = cleanName(name);
     const mime = (request.headers.get("x-file-type") || "application/octet-stream").slice(0, 100).replace(/[^\w.+\-/]/g, "");
     const folder = folderOf(url.searchParams.get("folder"));
     const music = seg[0] === "music" || url.searchParams.get("kind") === "music";
@@ -445,7 +531,7 @@ async function drive(request, env, ctx, u, seg, M, url) {
     return json({ url: await signedUrl(env, origin, row, thumb), big: !thumb && row.size > 20 * MB && !partsOf(parse(row.meta, {})) });
   }
   if (seg[2] === "send" && M === "POST") {                     // the bot puts the file into the person's chat
-    if (partsOf(parse(row.meta, {}))) fail(409, "split_file");  // YanOS 1 kept it in 19 MB pieces: it can only be downloaded whole here
+    if (partsOf(parse(row.meta, {}))) fail(409, "split_file");  // imported files over 20 MB are kept in 19 MB pieces: they can only be downloaded whole
     const music = row.kind === "music" && !/ogg/.test(row.mime || "");
     const r = await tg(env, music ? "sendAudio" : "sendDocument", { chat_id: u.tg_id, [music ? "audio" : "document"]: row.file_id, disable_notification: false });
     await DB.prepare("UPDATE files SET msg_id = ? WHERE id = ?").bind(r.message_id, row.id).run();
@@ -497,7 +583,7 @@ async function sendStream(env, chatId, field, name, mime, size, body) {
 
 // Download a Drive file through a signed link: /dl/<id>/<name>?e=<expires>&t=<thumb>&s=<signature>
 const PATHS = new Map();
-const PART = 19 * MB;                                            // YanOS 1 kept files over 20 MB as pieces of this size
+const PART = 19 * MB;                                            // imported files over 20 MB are stored as pieces of this size
 const partsOf = (meta) => (Array.isArray(meta.parts) && meta.parts.length > 1 ? meta.parts : null);
 async function filePath(env, fileId) {
   let path = PATHS.get(fileId);
@@ -582,11 +668,12 @@ const SLUG = /^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$/;
 const RESERVED = new Set(["admin", "api", "app", "apps", "yanos", "drive", "music", "settings", "system", "_yanos", "www", "static"]);
 const CATEGORIES = new Set(["apps", "create", "work", "dev", "games", "life"]);
 
-function appView(r, env, u) {
+function appView(r, env, u, saved) {
   return {
     slug: r.slug, name: parse(r.name, {}), descr: parse(r.descr, {}), icon: r.icon, color: r.color, category: r.category,
     url: `${env.APPS_ORIGIN}/a/${r.slug}/${r.version}/`, needs: r.needs, credits: parse(r.credits), size: r.size,
-    updated: r.updated, mine: !!(u && u.uid === r.uid), private: !!r.audience, hidden: !!r.hidden,
+    created: r.created, updated: r.updated, mine: !!(u && u.uid === r.uid), private: !!r.audience, hidden: !!r.hidden,
+    featured: !!r.featured, shots: parse(r.shots, []), appVersion: r.app_version || null, saved: !!(saved && saved.has(r.slug)),
   };
 }
 function canSee(r, u) {
@@ -599,10 +686,14 @@ function canSee(r, u) {
 
 async function apps(request, env, ctx, seg, M, url) {
   const DB = env.DB;
-  if (seg.length === 1 && M === "GET") {
-    const u = await person(request, env, { required: false });
-    const { results } = await DB.prepare("SELECT * FROM apps WHERE hidden = 0 ORDER BY updated DESC").all();
-    return json({ apps: results.filter((r) => canSee(r, u)).map((r) => appView(r, env, u)) });
+  if (seg.length === 1 && M === "GET") {                       // the App Store: only for people who signed in
+    const u = notBanned(await person(request, env));
+    const [all, mine] = await DB.batch([
+      DB.prepare("SELECT * FROM apps WHERE hidden = 0 ORDER BY updated DESC"),
+      DB.prepare("SELECT slug FROM collection WHERE uid = ? ORDER BY added DESC").bind(u.uid),
+    ]);
+    const saved = new Set(mine.results.map((r) => r.slug));
+    return json({ apps: all.results.filter((r) => canSee(r, u)).map((r) => appView(r, env, u, saved)), collection: [...saved] });
   }
   if (seg.length === 1 && M === "POST") return uploadApp(request, env, ctx);
 
@@ -614,9 +705,28 @@ async function apps(request, env, ctx, seg, M, url) {
 
   if (seg.length === 2 && M === "DELETE") {
     if (u.uid !== row.uid && !u.admin) fail(403, "not_yours");
-    await DB.batch([DB.prepare("DELETE FROM apps WHERE slug = ?").bind(slug), DB.prepare("DELETE FROM scores WHERE app = ?").bind(slug)]);
+    await DB.batch([
+      DB.prepare("DELETE FROM apps WHERE slug = ?").bind(slug),
+      DB.prepare("DELETE FROM collection WHERE slug = ?").bind(slug),
+      DB.prepare("DELETE FROM app_data WHERE app = ?").bind(slug),
+    ]);
     ctx.waitUntil(dropFiles(env, `app/${slug}/`));
     return json({ ok: true });
+  }
+
+  // My collection: /apps/<slug>/collection
+  if (seg[2] === "collection" && seg.length === 3) {
+    notBanned(u);
+    if (M === "PUT") {
+      const n = await DB.prepare("SELECT COUNT(*) AS n FROM collection WHERE uid = ?").bind(u.uid).first();
+      if (n.n >= 300) fail(413, "too_many_apps");
+      await DB.prepare("INSERT OR IGNORE INTO collection (uid, slug, added) VALUES (?, ?, ?)").bind(u.uid, slug, now()).run();
+      return json({ ok: true });
+    }
+    if (M === "DELETE") {
+      await DB.prepare("DELETE FROM collection WHERE uid = ? AND slug = ?").bind(u.uid, slug).run();
+      return json({ ok: true });
+    }
   }
 
   // YanOS.storage: /apps/<slug>/data/<key>
@@ -647,28 +757,6 @@ async function apps(request, env, ctx, seg, M, url) {
     }
   }
 
-  // YanOS.scores: /apps/<slug>/scores
-  if (seg[2] === "scores") {
-    const board = (url.searchParams.get("board") || "main").slice(0, 40);
-    const lower = url.searchParams.get("lower") === "1";
-    if (M === "POST") {
-      notBanned(u);
-      const b = await request.json();
-      const score = Number(b.score);
-      if (!Number.isFinite(score)) fail(400, "bad_score");
-      const cur = await DB.prepare("SELECT score FROM scores WHERE app = ? AND board = ? AND uid = ?").bind(slug, board, u.uid).first();
-      const best = cur ? (lower ? Math.min(cur.score, score) : Math.max(cur.score, score)) : score;
-      const name = (u.name || "Player").split(" ")[0].slice(0, 30);
-      await DB.prepare(`INSERT INTO scores (app, board, uid, name, score, ts) VALUES (?, ?, ?, ?, ?, ?)
-        ON CONFLICT (app, board, uid) DO UPDATE SET score = excluded.score, name = excluded.name, ts = excluded.ts`)
-        .bind(slug, board, u.uid, name, best, now()).run();
-      return json({ best });
-    }
-    if (M === "GET") {
-      const { results } = await DB.prepare(`SELECT name, score FROM scores WHERE app = ? AND board = ? ORDER BY score ${lower ? "ASC" : "DESC"} LIMIT 20`).bind(slug, board).all();
-      return json({ top: results });
-    }
-  }
   fail(404, "not_found");
 }
 
@@ -689,6 +777,10 @@ async function uploadApp(request, env, ctx) {
 
   const old = await env.DB.prepare("SELECT * FROM apps WHERE slug = ?").bind(slug).first();
   if (old && old.uid !== u.uid && !u.admin) fail(409, "slug_taken");
+  if (!u.admin) {                                              // every file is a storage write: share the day fairly
+    const day = await env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(files), 0) AS files FROM upload_log WHERE uid = ? AND ts > ?").bind(u.uid, now() - 86400).first();
+    if (day.n >= 8 || day.files + h.files.length > 800) fail(429, "upload_limit");
+  }
 
   let off = 4 + hl, total = 0;
   const files = [];
@@ -717,12 +809,19 @@ async function uploadApp(request, env, ctx) {
   const category = CATEGORIES.has(h.category) ? h.category : "apps";
   const needs = h.needs === "desktop" || h.needs === "phone" ? h.needs : null;
   const credits = h.credits && typeof h.credits === "object" ? JSON.stringify({ by: String(h.credits.by || "").slice(0, 100), license: String(h.credits.license || "").slice(0, 40), source: String(h.credits.source || "").slice(0, 300) }) : null;
-  await env.DB.prepare(`INSERT INTO apps (slug, uid, name, descr, icon, color, category, version, size, nfiles, needs, credits, audience, hidden, created, updated)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, ?, ?)
+  const paths = new Set(files.map((f) => f.path));
+  const shots = Array.isArray(h.shots) ? h.shots.map(String).filter((x) => paths.has(x) && /\.(png|jpe?g|webp|gif|avif)$/i.test(x)).slice(0, 6) : [];
+  const appVersion = typeof h.appVersion === "string" ? h.appVersion.slice(0, 20) : null;
+  await env.DB.prepare(`INSERT INTO apps (slug, uid, name, descr, icon, color, category, version, size, nfiles, needs, credits, audience, hidden, created, updated, shots, app_version)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, ?, ?, ?, ?)
     ON CONFLICT (slug) DO UPDATE SET name = excluded.name, descr = excluded.descr, icon = excluded.icon, color = excluded.color,
       category = excluded.category, version = excluded.version, size = excluded.size, nfiles = excluded.nfiles, needs = excluded.needs,
-      credits = excluded.credits, updated = excluded.updated`)
-    .bind(slug, old ? old.uid : u.uid, name, descr, icon, color, category, version, total, files.length, needs, credits, t, t).run();
+      credits = excluded.credits, updated = excluded.updated, shots = excluded.shots, app_version = excluded.app_version`)
+    .bind(slug, old ? old.uid : u.uid, name, descr, icon, color, category, version, total, files.length, needs, credits, t, t, shots.length ? JSON.stringify(shots) : null, appVersion).run();
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO upload_log (uid, ts, files) VALUES (?, ?, ?)").bind(u.uid, t, files.length),
+    env.DB.prepare("DELETE FROM upload_log WHERE ts < ?").bind(t - 7 * 86400),
+  ]);
   if (old) ctx.waitUntil(dropFiles(env, `app/${slug}/${old.version}/`));
   const row = await env.DB.prepare("SELECT * FROM apps WHERE slug = ?").bind(slug).first();
   return json({ app: appView(row, env, u) });
@@ -766,6 +865,7 @@ async function admin(request, env, ctx, seg, M) {
     const row = await DB.prepare("SELECT slug FROM apps WHERE slug = ?").bind(seg[2]).first();
     if (!row) fail(404, "not_found");
     if (b.hidden != null) await DB.prepare("UPDATE apps SET hidden = ? WHERE slug = ?").bind(b.hidden ? 1 : 0, row.slug).run();
+    if (b.featured != null) await DB.prepare("UPDATE apps SET featured = ? WHERE slug = ?").bind(b.featured ? 1 : 0, row.slug).run();
     if (b.audience !== undefined) {
       const a = b.audience && typeof b.audience === "object"
         ? JSON.stringify({ tg: (b.audience.tg || []).map(Number).filter(Number.isFinite).slice(0, 100), uid: (b.audience.uid || []).map(String).slice(0, 100) })
