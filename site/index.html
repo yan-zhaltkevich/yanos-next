@@ -16,7 +16,7 @@
 <link rel="icon" href="/img/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="stylesheet" href="/site.css">
-<script src="/site.js" defer></script>
+<script src="/site.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -45,95 +45,101 @@
   <symbol id="layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
   <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.7-4.3L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.7 4.3l1.3-1.8M20 20v-4.5h-4.5"/></symbol>
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="t-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="t-light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></symbol>
+  <symbol id="t-dark" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
   <symbol id="ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></symbol>
 </svg>
 
 <header class="top"><div class="in glass">
   <a class="logo" href="/"><img src="/img/icon.svg" alt="" width="32" height="32">YanOS</a>
   <nav>
-    <a href="#demo"><span data-l="en">Live demo</span><span data-l="ru">Демо</span></a>
-    <a href="#product"><span data-l="en">Product</span><span data-l="ru">Продукт</span></a>
-    <a href="#technology"><span data-l="en">Technology</span><span data-l="ru">Технологии</span></a>
-    <a href="#business"><span data-l="en">Business</span><span data-l="ru">Бизнесу</span></a>
-    <a href="#developers"><span data-l="en">Developers</span><span data-l="ru">Разработчикам</span></a>
+    <a href="#demo"><span data-t="s001">Live demo</span></a>
+    <a href="#product"><span data-t="s002">Product</span></a>
+    <a href="#technology"><span data-t="s003">Technology</span></a>
+    <a href="#business"><span data-t="s004">Business</span></a>
+    <a href="#developers"><span data-t="s005">Developers</span></a>
   </nav>
-  <div class="lang" role="group" aria-label="Language"><button data-set="en">EN</button><button data-set="ru">RU</button></div>
-  <a class="btn pri sm" href="https://yanos-app.web.app"><span data-l="en">Open YanOS</span><span data-l="ru">Открыть YanOS</span></a>
+  <button class="tbtn" id="theme" type="button" aria-label="Theme: automatic" title="Theme: automatic"><svg class="i"><use href="#t-auto"/></svg></button>
+  <label class="langsel" title="Language"><svg class="i"><use href="#globe"/></svg><select id="lang" aria-label="Language">
+    <option value="en">English</option><option value="ru">Русский</option><option value="uk">Українська</option><option value="pl">Polski</option><option value="de">Deutsch</option><option value="es">Español</option><option value="zh">简体中文</option>
+  </select></label>
+  <a class="btn pri sm" href="https://yanos-app.web.app"><span data-t="s006">Open YanOS</span></a>
 </div></header>
 
 <main>
   <div class="hero wrap">
-    <div class="kicker glass"><span class="pulse-dot"></span><span data-l="en">YanOS 2.1 · seven languages · every screen</span><span data-l="ru">YanOS 2.1 · семь языков · любой экран</span></div>
-    <h1><span data-l="en">Your files, music and apps.<br><em>One system, every screen.</em></span><span data-l="ru">Файлы, музыка и приложения.<br><em>Одна система на всех экранах.</em></span></h1>
-    <p class="lead"><span data-l="en">YanOS is a web operating system that opens in a browser and installs like a native app. A drive and a music player built on Telegram, an App Store where every app runs in its own sealed box — and one Google account for all of it.</span><span data-l="ru">YanOS — веб-операционная система, которая открывается в браузере и ставится как обычное приложение. Диск и плеер на основе Telegram, App Store, где каждое приложение работает в своей закрытой «коробке», — и один аккаунт Google для всего.</span></p>
+    <div class="kicker glass"><span class="pulse-dot"></span><span data-t="s007">YanOS 2.1 · seven languages · every screen</span></div>
+    <h1><span data-t="s008">Your files, music and apps.<br><em>One system, every screen.</em></span></h1>
+    <p class="lead"><span data-t="s009">YanOS is a web operating system that opens in a browser and installs like a native app. A drive and a music player built on Telegram, an App Store where every app runs in its own sealed box — and one Google account for all of it.</span></p>
     <div class="cta">
-      <a class="btn pri" href="https://yanos-app.web.app"><span data-l="en">Open YanOS</span><span data-l="ru">Открыть YanOS</span><svg class="i" style="width:18px;height:18px"><use href="#arrow"/></svg></a>
-      <a class="btn glass" href="#demo"><svg class="i" style="width:18px;height:18px"><use href="#play"/></svg><span data-l="en">Try the live demo</span><span data-l="ru">Попробовать демо</span></a>
+      <a class="btn pri" href="https://yanos-app.web.app"><span data-t="s010">Open YanOS</span><svg class="i" style="width:18px;height:18px"><use href="#arrow"/></svg></a>
+      <a class="btn glass" href="#demo"><svg class="i" style="width:18px;height:18px"><use href="#play"/></svg><span data-t="s011">Try the live demo</span></a>
     </div>
     <p class="note">iPhone · iPad · Android · Mac · Windows · Linux</p>
 
     <div class="stage">
       <div class="window">
         <div class="chrome"><i></i><i></i><i></i><span>yanos-app.web.app</span></div>
-        <img data-l="en" src="/img/desktop-home-en.jpg" alt="YanOS on a computer: the home screen with music, Drive and the app collection" width="1800" height="1125">
-        <img data-l="ru" src="/img/desktop-home-ru.jpg" alt="YanOS на компьютере: главный экран с музыкой, Диском и коллекцией приложений" width="1800" height="1125" loading="lazy">
+        <img data-shot="desktop-home" src="/img/desktop-home-en.jpg" alt="YanOS on a computer: the home screen with music, Drive and the app collection" data-t-alt="s118" width="1800" height="1125">
+        
       </div>
       <div class="device">
-        <img data-l="en" src="/img/phone-apps-en.jpg" alt="YanOS on a phone: the App Store" width="780" height="1688">
-        <img data-l="ru" src="/img/phone-apps-ru.jpg" alt="YanOS на телефоне: App Store" width="780" height="1688" loading="lazy">
+        <img data-shot="phone-apps" src="/img/phone-apps-en.jpg" alt="YanOS on a phone: the App Store" data-t-alt="s119" width="780" height="1688">
+        
       </div>
     </div>
   </div>
 
   <div class="wrap">
     <div class="facts glass">
-      <div><b>7</b><span data-l="en">languages, chosen from your device</span><span data-l="ru">языков — выбирается по устройству</span></div>
-      <div><b>1</b><span data-l="en">Google account for everything</span><span data-l="ru">аккаунт Google для всего</span></div>
-      <div><b>0</b><span data-l="en">installs — apps open instantly</span><span data-l="ru">установок — приложения открываются сразу</span></div>
-      <div><b>MIT</b><span data-l="en">open source, top to bottom</span><span data-l="ru">открытый код целиком</span></div>
+      <div><b>7</b><span data-t="s012">languages, chosen from your device</span></div>
+      <div><b>1</b><span data-t="s013">Google account for everything</span></div>
+      <div><b>0</b><span data-t="s014">installs — apps open instantly</span></div>
+      <div><b>MIT</b><span data-t="s015">open source, top to bottom</span></div>
     </div>
   </div>
 
   <section id="demo" class="wrap">
     <div class="demo-head">
       <div>
-        <p class="cap"><span data-l="en">Live demo</span><span data-l="ru">Живое демо</span></p>
-        <h2><span data-l="en">Don't just look at it. Use it.</span><span data-l="ru">Не смотрите — попробуйте.</span></h2>
-        <p class="sub"><span data-l="en">This is the real YanOS, running right on this page with demo data. Open apps, scrub the tab bar, switch the theme or the language — nothing is saved.</span><span data-l="ru">Это настоящая YanOS прямо на этой странице, с демо-данными. Открывайте приложения, листайте панель, меняйте тему и язык — ничего не сохраняется.</span></p>
+        <p class="cap"><span data-t="s016">Live demo</span></p>
+        <h2><span data-t="s017">Don't just look at it. Use it.</span></h2>
+        <p class="sub"><span data-t="s018">This is the real YanOS, running right on this page with demo data. Open apps, scrub the tab bar, switch the theme or the language — nothing is saved.</span></p>
       </div>
       <div class="seg glass" role="tablist" aria-label="Device">
-        <button class="on" data-dev="phone" role="tab" aria-selected="true"><svg class="i"><use href="#phone"/></svg><span data-l="en">Phone</span><span data-l="ru">Телефон</span></button>
-        <button data-dev="desk" role="tab" aria-selected="false"><svg class="i"><use href="#monitor"/></svg><span data-l="en">Computer</span><span data-l="ru">Компьютер</span></button>
+        <button class="on" data-dev="phone" role="tab" aria-selected="true"><svg class="i"><use href="#phone"/></svg><span data-t="s019">Phone</span></button>
+        <button data-dev="desk" role="tab" aria-selected="false"><svg class="i"><use href="#monitor"/></svg><span data-t="s020">Computer</span></button>
       </div>
     </div>
     <div class="demo phone" id="demo-box">
       <div class="demo-frame">
         <div class="demo-cover" id="demo-cover">
           <img src="/img/icon.svg" alt="" width="72" height="72">
-          <button class="btn pri" id="demo-start"><svg class="i" style="width:18px;height:18px"><use href="#play"/></svg><span data-l="en">Start the demo</span><span data-l="ru">Запустить демо</span></button>
-          <span class="hint"><span data-l="en">Runs in your browser · demo data only</span><span data-l="ru">Работает в браузере · только демо-данные</span></span>
+          <button class="btn pri" id="demo-start"><svg class="i" style="width:18px;height:18px"><use href="#play"/></svg><span data-t="s021">Start the demo</span></button>
+          <span class="hint"><span data-t="s022">Runs in your browser · demo data only</span></span>
         </div>
       </div>
-      <a class="demo-out" id="demo-out" href="https://yanos-app.web.app/?demo" target="_blank" rel="noopener"><span data-l="en">Open the demo in a new tab</span><span data-l="ru">Открыть демо в новой вкладке</span><svg class="i" style="width:16px;height:16px"><use href="#ext"/></svg></a>
+      <a class="demo-out" id="demo-out" href="https://yanos-app.web.app/?demo" target="_blank" rel="noopener"><span data-t="s023">Open the demo in a new tab</span><svg class="i" style="width:16px;height:16px"><use href="#ext"/></svg></a>
     </div>
   </section>
 
   <section id="product" class="wrap">
     <div class="split">
       <div>
-        <p class="cap"><span data-l="en">Drive and Music</span><span data-l="ru">Диск и Музыка</span></p>
-        <h2><span data-l="en">A drive built on Telegram. No storage plans.</span><span data-l="ru">Диск на основе Telegram. Без тарифов на место.</span></h2>
-        <p class="sub"><span data-l="en">Files and songs live in your private chat with the YanOS bot. YanOS turns that chat into a real drive — folders, search, previews — and a music player that follows you from screen to screen.</span><span data-l="ru">Файлы и песни живут в вашем личном чате с ботом YanOS. А YanOS превращает этот чат в настоящий диск — папки, поиск, просмотр — и в плеер, который идёт с вами по всем экранам.</span></p>
+        <p class="cap"><span data-t="s024">Drive and Music</span></p>
+        <h2><span data-t="s025">A drive built on Telegram. No storage plans.</span></h2>
+        <p class="sub"><span data-t="s026">Files and songs live in your private chat with the YanOS bot. YanOS turns that chat into a real drive — folders, search, previews — and a music player that follows you from screen to screen.</span></p>
         <ul class="points">
-          <li><span class="dot"><svg class="i"><use href="#send"/></svg></span><div><b data-l="en">Send the bot anything</b><b data-l="ru">Присылайте боту что угодно</b><span data-l="en">A document, a photo or a song sent to @yan_os_bot appears in Drive or Music a moment later — from any Telegram app.</span><span data-l="ru">Документ, фото или песня, отправленные @yan_os_bot, через мгновение появляются в Диске или Музыке — из любого Telegram.</span></div></li>
-          <li><span class="dot"><svg class="i"><use href="#folder"/></svg></span><div><b data-l="en">A real file manager</b><b data-l="ru">Настоящий файловый менеджер</b><span data-l="en">Folders, search, photo and PDF previews, uploads from the browser.</span><span data-l="ru">Папки, поиск, просмотр фото и PDF, загрузка из браузера.</span></div></li>
-          <li><span class="dot"><svg class="i"><use href="#music"/></svg></span><div><b data-l="en">Music with lock-screen controls</b><b data-l="ru">Музыка с управлением с экрана блокировки</b><span data-l="en">Shuffle, repeat, cover art and a mini player that stays with you.</span><span data-l="ru">Перемешивание, повтор, обложки и мини-плеер, который всегда под рукой.</span></div></li>
-          <li><span class="dot"><svg class="i"><use href="#lock"/></svg></span><div><b data-l="en">Private by default</b><b data-l="ru">Приватно по умолчанию</b><span data-l="en">Every request is checked on the server against your account; download links are signed and expire.</span><span data-l="ru">Каждый запрос сервер сверяет с вашим аккаунтом; ссылки на скачивание подписаны и истекают.</span></div></li>
+          <li><span class="dot"><svg class="i"><use href="#send"/></svg></span><div><b data-t="s027">Send the bot anything</b><span data-t="s028">A document, a photo or a song sent to @yan_os_bot appears in Drive or Music a moment later — from any Telegram app.</span></div></li>
+          <li><span class="dot"><svg class="i"><use href="#folder"/></svg></span><div><b data-t="s029">A real file manager</b><span data-t="s030">Folders, search, photo and PDF previews, uploads from the browser.</span></div></li>
+          <li><span class="dot"><svg class="i"><use href="#music"/></svg></span><div><b data-t="s031">Music with lock-screen controls</b><span data-t="s032">Shuffle, repeat, cover art and a mini player that stays with you.</span></div></li>
+          <li><span class="dot"><svg class="i"><use href="#lock"/></svg></span><div><b data-t="s033">Private by default</b><span data-t="s034">Every request is checked on the server against your account; download links are signed and expire.</span></div></li>
         </ul>
       </div>
       <div class="phones">
-        <img data-l="en" src="/img/phone-drive-en.jpg" alt="Drive on a phone" width="780" height="1688" loading="lazy"><img data-l="en" src="/img/phone-music-en.jpg" alt="Music on a phone" width="780" height="1688" loading="lazy">
-        <img data-l="ru" src="/img/phone-drive-ru.jpg" alt="Диск на телефоне" width="780" height="1688" loading="lazy"><img data-l="ru" src="/img/phone-music-ru.jpg" alt="Музыка на телефоне" width="780" height="1688" loading="lazy">
+        <img data-shot="phone-drive" src="/img/phone-drive-en.jpg" alt="Drive on a phone" data-t-alt="s120" width="780" height="1688" loading="lazy"><img data-shot="phone-music" src="/img/phone-music-en.jpg" alt="Music on a phone" data-t-alt="s121" width="780" height="1688" loading="lazy">
+        
       </div>
     </div>
   </section>
@@ -141,50 +147,50 @@
   <section class="wrap">
     <div class="split rev">
       <div>
-        <p class="cap"><span data-l="en">App Store</span><span data-l="ru">App Store</span></p>
-        <h2><span data-l="en">An App Store with nothing to install</span><span data-l="ru">App Store, в котором ничего не нужно устанавливать</span></h2>
-        <p class="sub"><span data-l="en">Editors' picks, categories, your own collection and an honest preview of every app before you open it. Apps open in a window or full screen — on a phone or a 5K display.</span><span data-l="ru">Выбор редакции, категории, ваша коллекция и честное превью каждого приложения ещё до запуска. Приложения открываются в окне или на весь экран — на телефоне или на 5K-мониторе.</span></p>
+        <p class="cap"><span data-t="s035">App Store</span></p>
+        <h2><span data-t="s036">An App Store with nothing to install</span></h2>
+        <p class="sub"><span data-t="s037">Editors' picks, categories, your own collection and an honest preview of every app before you open it. Apps open in a window or full screen — on a phone or a 5K display.</span></p>
         <ul class="points">
-          <li><span class="dot"><svg class="i"><use href="#bookmark"/></svg></span><div><b data-l="en">My collection</b><b data-l="ru">Моя коллекция</b><span data-l="en">Keep the apps you use at the top of Home and the Store, in sync on every device.</span><span data-l="ru">Нужные приложения — наверху Главной и Магазина, одинаково на всех устройствах.</span></div></li>
-          <li><span class="dot"><svg class="i"><use href="#search"/></svg></span><div><b data-l="en">See it before you open it</b><b data-l="ru">Видно ещё до запуска</b><span data-l="en">Screenshots from the developer or a live miniature of the app itself, with version, size and where it works best.</span><span data-l="ru">Скриншоты от разработчика или живая миниатюра самого приложения, с версией, размером и тем, где оно работает лучше.</span></div></li>
-          <li><span class="dot"><svg class="i"><use href="#expand"/></svg></span><div><b data-l="en">Full screen, one tap</b><b data-l="ru">На весь экран — одним касанием</b><span data-l="en">Any app can take the whole screen — perfect for games, kiosks and presentations.</span><span data-l="ru">Любое приложение может занять весь экран — для игр, киосков и презентаций.</span></div></li>
+          <li><span class="dot"><svg class="i"><use href="#bookmark"/></svg></span><div><b data-t="s038">My collection</b><span data-t="s039">Keep the apps you use at the top of Home and the Store, in sync on every device.</span></div></li>
+          <li><span class="dot"><svg class="i"><use href="#search"/></svg></span><div><b data-t="s040">See it before you open it</b><span data-t="s041">Screenshots from the developer or a live miniature of the app itself, with version, size and where it works best.</span></div></li>
+          <li><span class="dot"><svg class="i"><use href="#expand"/></svg></span><div><b data-t="s042">Full screen, one tap</b><span data-t="s043">Any app can take the whole screen — perfect for games, kiosks and presentations.</span></div></li>
         </ul>
       </div>
       <div class="pair">
         <div class="window sm">
           <div class="chrome"><i></i><i></i><i></i></div>
-          <img data-l="en" src="/img/desktop-apps-en.jpg" alt="The App Store on a computer" width="1800" height="1125" loading="lazy">
-          <img data-l="ru" src="/img/desktop-apps-ru.jpg" alt="App Store на компьютере" width="1800" height="1125" loading="lazy">
+          <img data-shot="desktop-apps" src="/img/desktop-apps-en.jpg" alt="The App Store on a computer" data-t-alt="s122" width="1800" height="1125" loading="lazy">
+          
         </div>
         <div class="device sm">
-          <img data-l="en" src="/img/phone-app-en.jpg" alt="An app's page in the App Store" width="780" height="1688" loading="lazy">
-          <img data-l="ru" src="/img/phone-app-ru.jpg" alt="Страница приложения в App Store" width="780" height="1688" loading="lazy">
+          <img data-shot="phone-app" src="/img/phone-app-en.jpg" alt="An app's page in the App Store" data-t-alt="s123" width="780" height="1688" loading="lazy">
+          
         </div>
       </div>
     </div>
   </section>
 
   <section class="wrap">
-    <p class="cap"><span data-l="en">Design</span><span data-l="ru">Дизайн</span></p>
-    <h2><span data-l="en">Liquid glass, big type, everything under your thumb</span><span data-l="ru">Жидкое стекло, крупный шрифт, всё под большим пальцем</span></h2>
-    <p class="sub"><span data-l="en">A glass tab bar you can scrub with one finger, a side rail on larger screens, light and dark themes and five accent colours. Native-feeling on iPhone, Android and desktop alike.</span><span data-l="ru">Стеклянная панель, по которой можно вести пальцем, боковая панель на больших экранах, светлая и тёмная темы и пять цветов акцента. Ощущается родной на iPhone, Android и компьютере.</span></p>
+    <p class="cap"><span data-t="s044">Design</span></p>
+    <h2><span data-t="s045">Liquid glass, big type, everything under your thumb</span></h2>
+    <p class="sub"><span data-t="s046">A glass tab bar you can scrub with one finger, a side rail on larger screens, light and dark themes and five accent colours. Native-feeling on iPhone, Android and desktop alike.</span></p>
     <div class="window wide">
       <div class="chrome"><i></i><i></i><i></i><span>yanos-app.web.app</span></div>
-      <img data-l="en" src="/img/desktop-music-dark-en.jpg" alt="YanOS in the dark theme: the music player" width="1800" height="1125" loading="lazy">
-      <img data-l="ru" src="/img/desktop-music-dark-ru.jpg" alt="YanOS в тёмной теме: музыкальный плеер" width="1800" height="1125" loading="lazy">
+      <img data-shot="desktop-music-dark" src="/img/desktop-music-dark-en.jpg" alt="YanOS in the dark theme: the music player" data-t-alt="s124" width="1800" height="1125" loading="lazy">
+      
     </div>
     <div class="gallery">
-      <img data-l="en" src="/img/phone-home-en.jpg" alt="Home" width="780" height="1688" loading="lazy"><img data-l="en" src="/img/phone-apps-dark-en.jpg" alt="App Store, dark theme" width="780" height="1688" loading="lazy"><img data-l="en" src="/img/phone-telegram-en.jpg" alt="Linking Telegram" width="780" height="1688" loading="lazy"><img data-l="en" src="/img/phone-settings-en.jpg" alt="Settings" width="780" height="1688" loading="lazy"><img data-l="en" src="/img/phone-app-en.jpg" alt="An app's page" width="780" height="1688" loading="lazy">
-      <img data-l="ru" src="/img/phone-home-ru.jpg" alt="Главная" width="780" height="1688" loading="lazy"><img data-l="ru" src="/img/phone-apps-dark-ru.jpg" alt="App Store, тёмная тема" width="780" height="1688" loading="lazy"><img data-l="ru" src="/img/phone-telegram-ru.jpg" alt="Подключение Telegram" width="780" height="1688" loading="lazy"><img data-l="ru" src="/img/phone-settings-ru.jpg" alt="Настройки" width="780" height="1688" loading="lazy"><img data-l="ru" src="/img/phone-app-ru.jpg" alt="Страница приложения" width="780" height="1688" loading="lazy">
+      <img data-shot="phone-home" src="/img/phone-home-en.jpg" alt="Home" data-t-alt="s125" width="780" height="1688" loading="lazy"><img data-shot="phone-apps-dark" src="/img/phone-apps-dark-en.jpg" alt="App Store, dark theme" data-t-alt="s126" width="780" height="1688" loading="lazy"><img data-shot="phone-telegram" src="/img/phone-telegram-en.jpg" alt="Linking Telegram" data-t-alt="s127" width="780" height="1688" loading="lazy"><img data-shot="phone-settings" src="/img/phone-settings-en.jpg" alt="Settings" data-t-alt="s128" width="780" height="1688" loading="lazy"><img data-shot="phone-app" src="/img/phone-app-en.jpg" alt="An app's page" data-t-alt="s129" width="780" height="1688" loading="lazy">
+      
     </div>
   </section>
 
   <section class="wrap">
     <div class="split">
       <div>
-        <p class="cap"><span data-l="en">Seven languages</span><span data-l="ru">Семь языков</span></p>
-        <h2><span data-l="en">Speaks your language from the first screen</span><span data-l="ru">Говорит на вашем языке с первого экрана</span></h2>
-        <p class="sub"><span data-l="en">English, Русский, Українська, Polski, Deutsch, Español and 简体中文 — picked from the device, switchable at any time, and passed on to every app. The Telegram bot answers in the same language.</span><span data-l="ru">English, Русский, Українська, Polski, Deutsch, Español и 简体中文 — по языку устройства, с переключением в любой момент, и каждое приложение получает тот же язык. Бот в Telegram отвечает на нём же.</span></p>
+        <p class="cap"><span data-t="s047">Seven languages</span></p>
+        <h2><span data-t="s048">Speaks your language from the first screen</span></h2>
+        <p class="sub"><span data-t="s049">English, Русский, Українська, Polski, Deutsch, Español and 简体中文 — picked from the device, switchable at any time, and passed on to every app. The Telegram bot answers in the same language.</span></p>
         <div class="langs"><span>English</span><span>Русский</span><span>Українська</span><span>Polski</span><span>Deutsch</span><span>Español</span><span>简体中文</span></div>
       </div>
       <div class="fan">
@@ -196,53 +202,53 @@
   </section>
 
   <section id="technology" class="wrap">
-    <p class="cap"><span data-l="en">Technology</span><span data-l="ru">Технологии</span></p>
-    <h2><span data-l="en">Serverless from end to end</span><span data-l="ru">Serverless от начала до конца</span></h2>
-    <p class="sub"><span data-l="en">No servers to patch and no machines to keep running. YanOS is a static shell, an edge API and a sealed app runtime — each piece small, replaceable and verified on the server.</span><span data-l="ru">Никаких серверов, которые нужно обновлять, и машин, которые нужно держать включёнными. YanOS — это статическая оболочка, API на edge и изолированная среда для приложений: каждая часть небольшая, заменяемая и проверяется на сервере.</span></p>
+    <p class="cap"><span data-t="s050">Technology</span></p>
+    <h2><span data-t="s051">Serverless from end to end</span></h2>
+    <p class="sub"><span data-t="s052">No servers to patch and no machines to keep running. YanOS is a static shell, an edge API and a sealed app runtime — each piece small, replaceable and verified on the server.</span></p>
 
     <div class="arch">
-      <div class="node glass"><span class="badge g-blue"><svg class="i"><use href="#phone"/></svg></span><b data-l="en">Any device</b><b data-l="ru">Любое устройство</b><small data-l="en">Installable PWA · offline shell · 7 languages</small><small data-l="ru">PWA · офлайн-оболочка · 7 языков</small></div>
+      <div class="node glass"><span class="badge g-blue"><svg class="i"><use href="#phone"/></svg></span><b data-t="s053">Any device</b><small data-t="s054">Installable PWA · offline shell · 7 languages</small></div>
       <i class="wire" aria-hidden="true"></i>
-      <div class="node glass"><span class="badge g-green"><svg class="i"><use href="#key"/></svg></span><b data-l="en">Google sign-in</b><b data-l="ru">Вход через Google</b><small data-l="en">Firebase Auth · signed ID tokens</small><small data-l="ru">Firebase Auth · подписанные ID-токены</small></div>
+      <div class="node glass"><span class="badge g-green"><svg class="i"><use href="#key"/></svg></span><b data-t="s055">Google sign-in</b><small data-t="s056">Firebase Auth · signed ID tokens</small></div>
       <i class="wire" aria-hidden="true"></i>
-      <div class="node glass hot"><span class="badge g-orange"><svg class="i"><use href="#bolt"/></svg></span><b data-l="en">Edge API</b><b data-l="ru">Edge API</b><small data-l="en">Cloudflare Workers · checks every call</small><small data-l="ru">Cloudflare Workers · проверка каждого запроса</small></div>
+      <div class="node glass hot"><span class="badge g-orange"><svg class="i"><use href="#bolt"/></svg></span><b data-t="s057">Edge API</b><small data-t="s058">Cloudflare Workers · checks every call</small></div>
       <i class="wire" aria-hidden="true"></i>
-      <div class="node glass"><span class="badge g-tg"><svg class="i"><use href="#layers"/></svg></span><b data-l="en">Storage</b><b data-l="ru">Хранение</b><small data-l="en">Telegram for files · D1 SQL index · KV for apps</small><small data-l="ru">Telegram — файлы · D1 SQL — индекс · KV — приложения</small></div>
+      <div class="node glass"><span class="badge g-tg"><svg class="i"><use href="#layers"/></svg></span><b data-t="s059">Storage</b><small data-t="s060">Telegram for files · D1 SQL index · KV for apps</small></div>
     </div>
 
     <div class="grid tech">
-      <div class="card glass"><div class="badge g-orange"><svg class="i"><use href="#bolt"/></svg></div><h3 data-l="en">Edge-native API</h3><h3 data-l="ru">API на edge</h3><p data-l="en">Every request is served by Cloudflare Workers on a global network: no cold servers, no region to choose, no state on the box.</p><p data-l="ru">Каждый запрос обслуживают Cloudflare Workers по всему миру: никаких «холодных» серверов, выбора региона и состояния на машине.</p></div>
-      <div class="card glass"><div class="badge g-green"><svg class="i"><use href="#key"/></svg></div><h3 data-l="en">Verified identity</h3><h3 data-l="ru">Проверенная личность</h3><p data-l="en">Google accounts only. Each call carries an ID token that the server verifies against Google's public keys — signature, audience, issuer, expiry and provider.</p><p data-l="ru">Только аккаунты Google. Каждый запрос несёт ID-токен, который сервер проверяет по открытым ключам Google — подпись, аудитория, издатель, срок и провайдер.</p></div>
-      <div class="card glass"><div class="badge g-tg"><svg class="i"><use href="#tg"/></svg></div><h3 data-l="en">Telegram-native storage</h3><h3 data-l="ru">Хранение в Telegram</h3><p data-l="en">Files stay in the user's own Telegram chat. YanOS keeps only an index in SQL and hands out short-lived, signed download links.</p><p data-l="ru">Файлы остаются в собственном чате пользователя в Telegram. YanOS хранит только индекс в SQL и выдаёт короткоживущие подписанные ссылки.</p></div>
-      <div class="card glass"><div class="badge g-violet"><svg class="i"><use href="#box"/></svg></div><h3 data-l="en">Sealed app runtime</h3><h3 data-l="ru">Изолированные приложения</h3><p data-l="en">Apps run on a separate origin in a sandboxed frame, at a random path per version, and talk to YanOS only through a small message-based SDK. Files, tokens and accounts stay out of reach.</p><p data-l="ru">Приложения работают на отдельном домене в изолированной рамке, по случайному пути для каждой версии, и общаются с YanOS только через небольшой SDK на сообщениях. Файлы, токены и аккаунты им недоступны.</p></div>
-      <div class="card glass"><div class="badge g-blue"><svg class="i"><use href="#refresh"/></svg></div><h3 data-l="en">Installable, self-updating</h3><h3 data-l="ru">Ставится и обновляется сама</h3><p data-l="en">A Progressive Web App with an offline shell and a one-tap update in Settings — on iOS, iPadOS, Android, macOS, Windows and Linux.</p><p data-l="ru">Progressive Web App с офлайн-оболочкой и обновлением в одно касание в Настройках — на iOS, iPadOS, Android, macOS, Windows и Linux.</p></div>
-      <div class="card glass"><div class="badge g-slate"><svg class="i"><use href="#shield"/></svg></div><h3 data-l="en">Abuse-resistant by design</h3><h3 data-l="ru">Защита от злоупотреблений</h3><p data-l="en">Linking Telegram needs a confirmation in the bot, uploads are rate-limited, and admins can hide, limit or remove apps and ban accounts — all enforced on the server.</p><p data-l="ru">Подключение Telegram подтверждается в боте, загрузки ограничены по частоте, а администратор может скрыть, ограничить или удалить приложение и заблокировать аккаунт — всё на сервере.</p></div>
+      <div class="card glass"><div class="badge g-orange"><svg class="i"><use href="#bolt"/></svg></div><h3 data-t="s061">Edge-native API</h3><p data-t="s062">Every request is served by Cloudflare Workers on a global network: no cold servers, no region to choose, no state on the box.</p></div>
+      <div class="card glass"><div class="badge g-green"><svg class="i"><use href="#key"/></svg></div><h3 data-t="s063">Verified identity</h3><p data-t="s064">Google accounts only. Each call carries an ID token that the server verifies against Google's public keys — signature, audience, issuer, expiry and provider.</p></div>
+      <div class="card glass"><div class="badge g-tg"><svg class="i"><use href="#tg"/></svg></div><h3 data-t="s065">Telegram-native storage</h3><p data-t="s066">Files stay in the user's own Telegram chat. YanOS keeps only an index in SQL and hands out short-lived, signed download links.</p></div>
+      <div class="card glass"><div class="badge g-violet"><svg class="i"><use href="#box"/></svg></div><h3 data-t="s067">Sealed app runtime</h3><p data-t="s068">Apps run on a separate origin in a sandboxed frame, at a random path per version, and talk to YanOS only through a small message-based SDK. Files, tokens and accounts stay out of reach.</p></div>
+      <div class="card glass"><div class="badge g-blue"><svg class="i"><use href="#refresh"/></svg></div><h3 data-t="s069">Installable, self-updating</h3><p data-t="s070">A Progressive Web App with an offline shell and a one-tap update in Settings — on iOS, iPadOS, Android, macOS, Windows and Linux.</p></div>
+      <div class="card glass"><div class="badge g-slate"><svg class="i"><use href="#shield"/></svg></div><h3 data-t="s071">Abuse-resistant by design</h3><p data-t="s072">Linking Telegram needs a confirmation in the bot, uploads are rate-limited, and admins can hide, limit or remove apps and ban accounts — all enforced on the server.</p></div>
     </div>
   </section>
 
   <section id="business" class="wrap">
-    <p class="cap"><span data-l="en">For business</span><span data-l="ru">Для бизнеса</span></p>
-    <h2><span data-l="en">One platform. Many products.</span><span data-l="ru">Одна платформа. Много продуктов.</span></h2>
-    <p class="sub"><span data-l="en">YanOS is open source under MIT. Use it as it is, or run your own branded copy for a team, a school or your customers.</span><span data-l="ru">YanOS — открытый код под MIT. Пользуйтесь как есть или запустите свою копию под своим брендом — для команды, школы или клиентов.</span></p>
+    <p class="cap"><span data-t="s073">For business</span></p>
+    <h2><span data-t="s074">One platform. Many products.</span></h2>
+    <p class="sub"><span data-t="s075">YanOS is open source under MIT. Use it as it is, or run your own branded copy for a team, a school or your customers.</span></p>
     <div class="grid uses">
-      <div class="use glass"><span class="badge g-blue"><svg class="i"><use href="#brief"/></svg></span><h3 data-l="en">An internal app portal</h3><h3 data-l="ru">Портал внутренних приложений</h3><p data-l="en">Publish the small tools a company runs on — calculators, forms, checklists, dashboards — as apps your team opens on any device with a Google account. No store review, no installs.</p><p data-l="ru">Публикуйте небольшие инструменты, на которых держится компания, — калькуляторы, формы, чек-листы, дашборды — как приложения, которые команда открывает на любом устройстве с аккаунтом Google. Без модерации магазинов и установок.</p></div>
-      <div class="use glass"><span class="badge g-tg"><svg class="i"><use href="#send"/></svg></span><h3 data-l="en">Client delivery</h3><h3 data-l="ru">Передача работ клиентам</h3><p data-l="en">Studios, photographers and agencies already live in Telegram. Files sent there become a clean, searchable drive on any phone or laptop.</p><p data-l="ru">Студии, фотографы и агентства и так живут в Telegram. Файлы, отправленные туда, становятся аккуратным диском с поиском на любом телефоне или ноутбуке.</p></div>
-      <div class="use glass"><span class="badge g-green"><svg class="i"><use href="#cap"/></svg></span><h3 data-l="en">Education</h3><h3 data-l="ru">Образование</h3><p data-l="en">Teachers publish interactive lessons and quizzes as apps; students open them in seconds, full screen, on school tablets or their own phones.</p><p data-l="ru">Учителя публикуют интерактивные уроки и тесты как приложения; ученики открывают их за секунды, на весь экран, на школьных планшетах или своих телефонах.</p></div>
-      <div class="use glass"><span class="badge g-orange"><svg class="i"><use href="#store"/></svg></span><h3 data-l="en">Retail and hospitality</h3><h3 data-l="ru">Ритейл и HoReCa</h3><p data-l="en">Catalogues, menus and staff tools that run full screen on a counter tablet — updated by uploading a new ZIP, live everywhere at once.</p><p data-l="ru">Каталоги, меню и инструменты для персонала на весь экран на планшете у стойки — обновляются загрузкой нового ZIP и сразу везде.</p></div>
-      <div class="use glass"><span class="badge g-violet"><svg class="i"><use href="#users"/></svg></span><h3 data-l="en">Communities and events</h3><h3 data-l="ru">Сообщества и события</h3><p data-l="en">Schedules, maps, games and sign-up forms as micro-apps that open from a link — no download standing between people and your event.</p><p data-l="ru">Расписания, карты, игры и формы регистрации как мини-приложения, которые открываются по ссылке, — без загрузок между людьми и вашим событием.</p></div>
-      <div class="use glass"><span class="badge g-night"><svg class="i"><use href="#layers"/></svg></span><h3 data-l="en">Your own platform</h3><h3 data-l="ru">Своя платформа</h3><p data-l="en">Fork it, brand it, deploy it: a static shell, two Workers and a database. Your store, your rules, your apps.</p><p data-l="ru">Форкните, оформите под себя, разверните: статическая оболочка, два Worker'а и база данных. Ваш магазин, ваши правила, ваши приложения.</p></div>
+      <div class="use glass"><span class="badge g-blue"><svg class="i"><use href="#brief"/></svg></span><h3 data-t="s076">An internal app portal</h3><p data-t="s077">Publish the small tools a company runs on — calculators, forms, checklists, dashboards — as apps your team opens on any device with a Google account. No store review, no installs.</p></div>
+      <div class="use glass"><span class="badge g-tg"><svg class="i"><use href="#send"/></svg></span><h3 data-t="s078">Client delivery</h3><p data-t="s079">Studios, photographers and agencies already live in Telegram. Files sent there become a clean, searchable drive on any phone or laptop.</p></div>
+      <div class="use glass"><span class="badge g-green"><svg class="i"><use href="#cap"/></svg></span><h3 data-t="s080">Education</h3><p data-t="s081">Teachers publish interactive lessons and quizzes as apps; students open them in seconds, full screen, on school tablets or their own phones.</p></div>
+      <div class="use glass"><span class="badge g-orange"><svg class="i"><use href="#store"/></svg></span><h3 data-t="s082">Retail and hospitality</h3><p data-t="s083">Catalogues, menus and staff tools that run full screen on a counter tablet — updated by uploading a new ZIP, live everywhere at once.</p></div>
+      <div class="use glass"><span class="badge g-violet"><svg class="i"><use href="#users"/></svg></span><h3 data-t="s084">Communities and events</h3><p data-t="s085">Schedules, maps, games and sign-up forms as micro-apps that open from a link — no download standing between people and your event.</p></div>
+      <div class="use glass"><span class="badge g-night"><svg class="i"><use href="#layers"/></svg></span><h3 data-t="s086">Your own platform</h3><p data-t="s087">Fork it, brand it, deploy it: a static shell, two Workers and a database. Your store, your rules, your apps.</p></div>
     </div>
   </section>
 
   <section id="developers" class="wrap">
     <div class="split">
       <div>
-        <p class="cap"><span data-l="en">For developers</span><span data-l="ru">Разработчикам</span></p>
-        <h2><span data-l="en">If it's a website, it's a YanOS app</span><span data-l="ru">Если это сайт — это приложение YanOS</span></h2>
-        <p class="sub"><span data-l="en">Plain HTML, CSS and JavaScript or any framework that builds to static files. Add a yanos.json with the name, icon, version and screenshots, zip it, upload it from the Developer screen — it's live. Same id, new ZIP — that's an update.</span><span data-l="ru">Обычные HTML, CSS и JavaScript или любой фреймворк, который собирается в статические файлы. Добавьте yanos.json с названием, иконкой, версией и скриншотами, упакуйте в ZIP и загрузите на экране «Разработчик» — готово. Тот же id и новый ZIP — это обновление.</span></p>
+        <p class="cap"><span data-t="s088">For developers</span></p>
+        <h2><span data-t="s089">If it's a website, it's a YanOS app</span></h2>
+        <p class="sub"><span data-t="s090">Plain HTML, CSS and JavaScript or any framework that builds to static files. Add a yanos.json with the name, icon, version and screenshots, zip it, upload it from the Developer screen — it's live. Same id, new ZIP — that's an update.</span></p>
         <div class="cta" style="justify-content:flex-start">
-          <a class="btn pri" href="https://github.com/yan-zhaltkevich/yanos-next/blob/main/docs/APPS.md"><span data-l="en">Read the guide</span><span data-l="ru">Читать инструкцию</span></a>
-          <a class="btn glass" href="https://yanos-app.web.app/#dev"><svg class="i" style="width:18px;height:18px"><use href="#upload"/></svg><span data-l="en">Publish an app</span><span data-l="ru">Опубликовать приложение</span></a>
+          <a class="btn pri" href="https://github.com/yan-zhaltkevich/yanos-next/blob/main/docs/APPS.md"><span data-t="s091">Read the guide</span></a>
+          <a class="btn glass" href="https://yanos-app.web.app/#dev"><svg class="i" style="width:18px;height:18px"><use href="#upload"/></svg><span data-t="s092">Publish an app</span></a>
         </div>
       </div>
       <pre><span class="c">&lt;!-- index.html --&gt;</span>
@@ -264,52 +270,46 @@
 
   <section id="open" class="wrap">
     <div class="grid">
-      <div class="card glass"><div class="badge g-slate"><svg class="i"><use href="#github"/></svg></div><h3 data-l="en">Open source, MIT</h3><h3 data-l="ru">Открытый код, MIT</h3><p data-l="en">The app, the server and this site are on GitHub. Ideas, bug reports and pull requests are welcome.</p><p data-l="ru">Приложение, сервер и этот сайт — на GitHub. Идеи, сообщения об ошибках и pull request'ы приветствуются.</p></div>
-      <div class="card glass"><div class="badge g-green"><svg class="i"><use href="#shield"/></svg></div><h3 data-l="en">Safe by design, not by secrecy</h3><h3 data-l="ru">Безопасность — в устройстве, а не в секретности</h3><p data-l="en">Every check happens on the server, secrets live only in its settings, and apps can't reach your data. Reading the code opens nothing.</p><p data-l="ru">Все проверки — на сервере, секреты — только в его настройках, а приложения не могут добраться до ваших данных. Чтение кода ничего не открывает.</p></div>
-      <div class="card glass"><div class="badge g-night"><svg class="i"><use href="#globe"/></svg></div><h3 data-l="en">No ads, no trackers</h3><h3 data-l="ru">Без рекламы и трекеров</h3><p data-l="en">No advertising and no third-party analytics. Your files are yours, in your own Telegram.</p><p data-l="ru">Никакой рекламы и сторонней аналитики. Ваши файлы — ваши, в вашем собственном Telegram.</p></div>
+      <div class="card glass"><div class="badge g-slate"><svg class="i"><use href="#github"/></svg></div><h3 data-t="s093">Open source, MIT</h3><p data-t="s094">The app, the server and this site are on GitHub. Ideas, bug reports and pull requests are welcome.</p></div>
+      <div class="card glass"><div class="badge g-green"><svg class="i"><use href="#shield"/></svg></div><h3 data-t="s095">Safe by design, not by secrecy</h3><p data-t="s096">Every check happens on the server, secrets live only in its settings, and apps can't reach your data. Reading the code opens nothing.</p></div>
+      <div class="card glass"><div class="badge g-night"><svg class="i"><use href="#globe"/></svg></div><h3 data-t="s097">No ads, no trackers</h3><p data-t="s098">No advertising and no third-party analytics. Your files are yours, in your own Telegram.</p></div>
     </div>
   </section>
 
   <section id="faq" class="wrap">
     <p class="cap">FAQ</p>
-    <h2><span data-l="en">Good to know</span><span data-l="ru">Полезно знать</span></h2>
+    <h2><span data-t="s099">Good to know</span></h2>
     <div class="faq">
-      <details class="glass"><summary><span data-l="en">Do I need Telegram?</span><span data-l="ru">Обязательно ли нужен Telegram?</span></summary>
-        <p data-l="en">Only for Drive and Music. You sign in with Google; the App Store, your collection and settings work without Telegram. Features that need it show a small lock until you link it in Settings.</p>
-        <p data-l="ru">Только для Диска и Музыки. Вход — через Google; App Store, коллекция и настройки работают без Telegram. То, что требует Telegram, отмечено замочком, пока вы не подключите его в Настройках.</p></details>
-      <details class="glass"><summary><span data-l="en">Is there a file size limit?</span><span data-l="ru">Есть ли ограничение на размер файла?</span></summary>
-        <p data-l="en">Telegram sets two limits for bots: a website can upload files up to 50 MB and open files up to 20 MB. Anything bigger — up to 2 GB — you send to the bot in Telegram; it appears in Drive, and YanOS can send it back to your chat to open there.</p>
-        <p data-l="ru">Telegram ставит ботам два ограничения: сайт может загрузить файл до 50 МБ и открыть файл до 20 МБ. Всё, что больше — до 2 ГБ, — отправляйте боту в Telegram: файл появится в Диске, а YanOS сможет прислать его обратно в чат, чтобы открыть там.</p></details>
-      <details class="glass"><summary><span data-l="en">Can an app read my files?</span><span data-l="ru">Может ли приложение прочитать мои файлы?</span></summary>
-        <p data-l="en">No. Apps run on a different address in a sandboxed frame. They get only your first name, the language and the theme, and can keep their own small data for you.</p>
-        <p data-l="ru">Нет. Приложения работают на другом адресе в изолированной рамке. Они получают только ваше имя, язык и тему и могут хранить для вас свои небольшие данные.</p></details>
-      <details class="glass"><summary><span data-l="en">What happens if I delete the chat with the bot?</span><span data-l="ru">Что будет, если удалить чат с ботом?</span></summary>
-        <p data-l="en">YanOS keeps a reference to each file on Telegram's servers, so Drive goes on working. Still, the chat is your own copy of everything — it's best to keep it.</p>
-        <p data-l="ru">YanOS хранит ссылку на каждый файл на серверах Telegram, поэтому Диск продолжит работать. Но чат — это ваша собственная копия всего, его лучше сохранить.</p></details>
-      <details class="glass"><summary><span data-l="en">How do updates work?</span><span data-l="ru">Как приходят обновления?</span></summary>
-        <p data-l="en">YanOS checks for a new version by itself and shows a small banner. You can also check in Settings → Updates; one tap loads the new version.</p>
-        <p data-l="ru">YanOS сама проверяет новую версию и показывает небольшой баннер. Можно проверить и вручную: Настройки → Обновления; одно касание — и новая версия загружена.</p></details>
-      <details class="glass"><summary><span data-l="en">Can I run my own YanOS?</span><span data-l="ru">Можно ли запустить свою YanOS?</span></summary>
-        <p data-l="en">Yes. The code is MIT-licensed, and the README explains how to deploy the app, the API and the database to your own accounts.</p>
-        <p data-l="ru">Да. Код под лицензией MIT, а в README описано, как развернуть приложение, API и базу данных в своих аккаунтах.</p></details>
+      <details class="glass"><summary><span data-t="s100">Do I need Telegram?</span></summary>
+        <p data-t="s101">Only for Drive and Music. You sign in with Google; the App Store, your collection and settings work without Telegram. Features that need it show a small lock until you link it in Settings.</p></details>
+      <details class="glass"><summary><span data-t="s102">Is there a file size limit?</span></summary>
+        <p data-t="s103">Telegram sets two limits for bots: a website can upload files up to 50 MB and open files up to 20 MB. Anything bigger — up to 2 GB — you send to the bot in Telegram; it appears in Drive, and YanOS can send it back to your chat to open there.</p></details>
+      <details class="glass"><summary><span data-t="s104">Can an app read my files?</span></summary>
+        <p data-t="s105">No. Apps run on a different address in a sandboxed frame. They get only your first name, the language and the theme, and can keep their own small data for you.</p></details>
+      <details class="glass"><summary><span data-t="s106">What happens if I delete the chat with the bot?</span></summary>
+        <p data-t="s107">YanOS keeps a reference to each file on Telegram's servers, so Drive goes on working. Still, the chat is your own copy of everything — it's best to keep it.</p></details>
+      <details class="glass"><summary><span data-t="s108">How do updates work?</span></summary>
+        <p data-t="s109">YanOS checks for a new version by itself and shows a small banner. You can also check in Settings → Updates; one tap loads the new version.</p></details>
+      <details class="glass"><summary><span data-t="s110">Can I run my own YanOS?</span></summary>
+        <p data-t="s111">Yes. The code is MIT-licensed, and the README explains how to deploy the app, the API and the database to your own accounts.</p></details>
     </div>
   </section>
 
   <div class="wrap">
     <div class="final">
       <img src="/img/icon.svg" alt="" width="84" height="84">
-      <h2><span data-l="en">Ready when you are</span><span data-l="ru">Всё готово</span></h2>
-      <p class="sub"><span data-l="en">Open it in a browser, add it to your home screen, and it's with you on every device.</span><span data-l="ru">Откройте в браузере, добавьте на главный экран — и она с вами на всех устройствах.</span></p>
-      <div class="cta"><a class="btn pri" href="https://yanos-app.web.app"><span data-l="en">Open YanOS</span><span data-l="ru">Открыть YanOS</span><svg class="i" style="width:18px;height:18px"><use href="#arrow"/></svg></a></div>
+      <h2><span data-t="s112">Ready when you are</span></h2>
+      <p class="sub"><span data-t="s113">Open it in a browser, add it to your home screen, and it's with you on every device.</span></p>
+      <div class="cta"><a class="btn pri" href="https://yanos-app.web.app"><span data-t="s114">Open YanOS</span><svg class="i" style="width:18px;height:18px"><use href="#arrow"/></svg></a></div>
     </div>
 
     <footer>
       <span>YanOS 2.1 · MIT</span>
       <div class="links">
         <a href="https://github.com/yan-zhaltkevich/yanos-next">GitHub</a>
-        <a href="https://github.com/yan-zhaltkevich/yanos-next/blob/main/docs/APPS.md"><span data-l="en">Developer guide</span><span data-l="ru">Для разработчиков</span></a>
-        <a href="https://github.com/yan-zhaltkevich/yanos-next/issues/new/choose"><span data-l="en">Suggest an improvement</span><span data-l="ru">Предложить улучшение</span></a>
-        <a href="https://github.com/yan-zhaltkevich/yanos-next/blob/main/SECURITY.md"><span data-l="en">Security</span><span data-l="ru">Безопасность</span></a>
+        <a href="https://github.com/yan-zhaltkevich/yanos-next/blob/main/docs/APPS.md"><span data-t="s115">Developer guide</span></a>
+        <a href="https://github.com/yan-zhaltkevich/yanos-next/issues/new/choose"><span data-t="s116">Suggest an improvement</span></a>
+        <a href="https://github.com/yan-zhaltkevich/yanos-next/blob/main/SECURITY.md"><span data-t="s117">Security</span></a>
       </div>
     </footer>
   </div>

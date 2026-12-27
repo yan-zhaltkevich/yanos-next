@@ -1,46 +1,85 @@
-// The YanOS website: English or Russian (the page holds both; this picks one and remembers it), and the live demo.
+// The YanOS website: seven languages, a light / dark / automatic theme, and the live demo.
+// English is in the page itself; other languages come from /lang/<code>.json.
 (() => {
+  const LANGS = ["en", "ru", "uk", "pl", "de", "es", "zh"];
+  const root = document.documentElement;
+  const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
+  const guess = () => {
+    for (const l of navigator.languages || [navigator.language || "en"]) {
+      const c = String(l).toLowerCase().slice(0, 2);
+      if (c === "be" || c === "kk") return "ru";
+      if (LANGS.includes(c)) return c;
+    }
+    return "en";
+  };
   const q = new URLSearchParams(location.search).get("lang");
-  const saved = localStorage.getItem("yanos.site.lang");
-  const auto = /^(ru|be|kk)/i.test(navigator.language || "") ? "ru" : "en";
-  let lang = "en";
+  let lang = LANGS.includes(q) ? q : LANGS.includes(store.get("yanos.site.lang")) ? store.get("yanos.site.lang") : guess();
+  let theme = ["light", "dark"].includes(store.get("yanos.site.theme")) ? store.get("yanos.site.theme") : "auto";
+  const setTheme = () => { if (theme === "auto") delete root.dataset.theme; else root.dataset.theme = theme; };
+  setTheme();
+  if (lang !== "en") { root.classList.add("wait"); setTimeout(() => root.classList.remove("wait"), 1500); }   // no flash of English
+
+  const dict = {};
+  const load = (l) => dict[l] || (dict[l] = fetch(`/lang/${l}.json`).then((r) => r.json()));
+  const dark = () => theme === "dark" || (theme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
   const APP = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://127.0.0.1:8751/" : "https://yanos-app.web.app/";
-  const demoUrl = () => APP + "?demo&play&lang=" + lang;
-  const set = (l) => {
-    lang = l;
-    document.documentElement.classList.toggle("ru", l === "ru");
-    document.documentElement.lang = l;
-    document.title = l === "ru" ? "YanOS — файлы, музыка и приложения. Одна система на всех экранах." : "YanOS — your files, music and apps. One system, every screen.";
+  const demoUrl = () => APP + "?demo&play&lang=" + lang + (dark() ? "&dark" : "");
+  let T = {};
+
+  function themeButton() {
+    const b = document.getElementById("theme");
+    if (!b) return;
+    const label = T["theme_" + theme] || ("Theme: " + theme);
+    b.setAttribute("aria-label", label); b.title = label;
+    b.querySelector("use").setAttribute("href", "#t-" + theme);
+  }
+  function refreshDemo() {
     const out = document.getElementById("demo-out");
     if (out) out.href = demoUrl();
     const f = document.querySelector("#demo-box iframe");
-    if (f) f.src = demoUrl();
-  };
-  set(q === "ru" || q === "en" ? q : saved || auto);
+    if (f && f.src !== demoUrl()) f.src = demoUrl();
+  }
+  async function apply(l) {
+    try { T = await load(l); } catch { T = {}; l = "en"; }
+    lang = l;
+    for (const el of document.querySelectorAll("[data-t]")) if (T[el.dataset.t] != null) el.innerHTML = T[el.dataset.t];
+    for (const el of document.querySelectorAll("[data-t-alt]")) if (T[el.dataset.tAlt] != null) el.alt = T[el.dataset.tAlt];
+    for (const el of document.querySelectorAll("[data-shot]")) el.src = `/img/${el.dataset.shot}-${l}.jpg`;
+    root.lang = l === "zh" ? "zh-Hans" : l;
+    if (T.title) document.title = T.title;
+    const sel = document.getElementById("lang");
+    if (sel) { sel.value = l; sel.setAttribute("aria-label", T.lang || "Language"); sel.parentElement.title = T.lang || "Language"; }
+    themeButton(); refreshDemo();
+    root.classList.remove("wait");
+  }
 
-  // The live demo: the real app with made-up data, loaded only when asked for.
-  const box = document.getElementById("demo-box");
-  const start = () => {
-    if (box.querySelector("iframe")) return;
-    const f = document.createElement("iframe");
-    f.title = "YanOS demo";
-    f.src = demoUrl();
-    f.allow = "fullscreen";
-    f.referrerPolicy = "no-referrer";
-    box.querySelector(".demo-frame").appendChild(f);
-    f.addEventListener("load", () => box.classList.add("live"), { once: true });
-  };
-
-  document.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-set]");
-    if (b) { localStorage.setItem("yanos.site.lang", b.dataset.set); return set(b.dataset.set); }
-    if (e.target.closest("#demo-start")) return start();
-    const d = e.target.closest("[data-dev]");
-    if (d) {
-      document.querySelectorAll("[data-dev]").forEach((x) => { x.classList.toggle("on", x === d); x.setAttribute("aria-selected", x === d); });
-      box.classList.toggle("phone", d.dataset.dev === "phone");
-      box.classList.toggle("desk", d.dataset.dev === "desk");
-      start();
-    }
+  document.addEventListener("DOMContentLoaded", () => {
+    apply(lang);
+    const box = document.getElementById("demo-box");
+    const start = () => {
+      if (box.querySelector("iframe")) return;
+      const f = document.createElement("iframe");
+      f.title = "YanOS demo"; f.src = demoUrl(); f.allow = "fullscreen"; f.referrerPolicy = "no-referrer";
+      box.querySelector(".demo-frame").appendChild(f);
+      f.addEventListener("load", () => box.classList.add("live"), { once: true });
+    };
+    document.getElementById("lang").addEventListener("change", (e) => { store.set("yanos.site.lang", e.target.value); apply(e.target.value); });
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("#theme")) {
+        theme = { auto: "light", light: "dark", dark: "auto" }[theme];
+        theme === "auto" ? store.set("yanos.site.theme", "") : store.set("yanos.site.theme", theme);
+        setTheme(); themeButton(); refreshDemo();
+        return;
+      }
+      if (e.target.closest("#demo-start")) return start();
+      const d = e.target.closest("[data-dev]");
+      if (d) {
+        document.querySelectorAll("[data-dev]").forEach((x) => { x.classList.toggle("on", x === d); x.setAttribute("aria-selected", x === d); });
+        box.classList.toggle("phone", d.dataset.dev === "phone");
+        box.classList.toggle("desk", d.dataset.dev === "desk");
+        start();
+      }
+    });
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (theme === "auto") refreshDemo(); });
   });
 })();
