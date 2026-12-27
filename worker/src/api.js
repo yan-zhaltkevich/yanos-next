@@ -83,7 +83,8 @@ async function hmac(secret, text) {
 async function signedUrl(env, origin, row, thumb) {
   const exp = (Math.floor(now() / 3600) + 1) * 3600 + URL_TTL;   // the same link for an hour, so the browser can cache it
   const s = await hmac(env.URL_SECRET, `${row.id}.${exp}.${thumb}`);
-  return `${origin}/dl/${row.id}/${encodeURIComponent(thumb ? "thumb.jpg" : row.name)}?e=${exp}&t=${thumb}&s=${s}`;
+  const v = String((thumb ? parse(row.meta, {}).thumb : row.unique_id || row.file_id) || "").slice(-8);   // not signed: it only tells caches apart
+  return `${origin}/dl/${row.id}/${encodeURIComponent(thumb ? "thumb.jpg" : row.name)}?e=${exp}&t=${thumb}&s=${s}${v ? "&v=" + encodeURIComponent(v) : ""}`;
 }
 function sameText(a, b) {          // compares without leaking where they differ
   if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
@@ -477,7 +478,8 @@ async function drive(request, env, ctx, u, seg, M, url) {
     const folder = folderOf(url.searchParams.get("folder"));
     const music = seg[0] === "music" || url.searchParams.get("kind") === "music";
     const asAudio = music && /^audio\/(mpeg|mp3|mp4|x-m4a|aac)$/.test(mime);
-    const msg = await sendStream(env, u.tg_id, asAudio ? "audio" : "document", name, mime, size, request.body);
+    const { thumb, body, size: fileSize } = await takeThumb(request, size);
+    const msg = await sendStream(env, u.tg_id, asAudio ? "audio" : "document", name, mime, fileSize, body, asAudio ? thumb : null);
     const f = fileFromMessage(msg);
     if (!f) fail(502, "telegram");
     f.name = name; f.mime = mime || f.mime; f.folder = music ? "" : folder; f.kind = music ? "music" : "drive";
@@ -530,6 +532,26 @@ async function drive(request, env, ctx, u, seg, M, url) {
     if (thumb && !parse(row.meta, {}).thumb) fail(404, "no_thumb");
     return json({ url: await signedUrl(env, origin, row, thumb), big: !thumb && row.size > 20 * MB && !partsOf(parse(row.meta, {})) });
   }
+  if (seg[2] === "content" && M === "PUT") {                   // new bytes for this file: it keeps its id, folder and date
+    const size = Number(request.headers.get("content-length") || -1);
+    if (!(size > 0)) fail(411, "length_required");
+    if (size > UPLOAD_MAX) fail(413, "too_big");
+    let name = request.headers.get("x-file-name");
+    if (name) { try { name = decodeURIComponent(name); } catch { /* keep it as it came */ } name = cleanName(name); }
+    name = name || row.name;
+    const mime = (request.headers.get("x-file-type") || row.mime || "application/octet-stream").slice(0, 100).replace(/[^\w.+\-/]/g, "");
+    const asAudio = row.kind === "music" && /^audio\/(mpeg|mp3|mp4|x-m4a|aac)$/.test(mime);
+    const { thumb, body, size: fileSize } = await takeThumb(request, size);
+    const msg = await sendStream(env, u.tg_id, asAudio ? "audio" : "document", name, mime, fileSize, body, asAudio ? thumb : null);
+    const f = fileFromMessage(msg);
+    if (!f) fail(502, "telegram");
+    // What the new file says about itself (title, performer, duration, preview) replaces the old meta.
+    await DB.prepare("UPDATE files SET name = ?, size = ?, mime = ?, file_id = ?, unique_id = ?, msg_id = ?, meta = ? WHERE id = ?")
+      .bind(name, f.size || fileSize, mime || f.mime, f.file_id, f.unique_id, f.msg_id, Object.keys(f.meta).length ? JSON.stringify(f.meta) : null, row.id).run();
+    if (row.msg_id) ctx.waitUntil(tg(env, "deleteMessage", { chat_id: u.tg_id, message_id: row.msg_id }).catch(() => {}));
+    const fresh = await DB.prepare("SELECT * FROM files WHERE id = ?").bind(row.id).first();
+    return json({ file: (await withThumbs([fresh], 1))[0] });
+  }
   if (seg[2] === "send" && M === "POST") {                     // the bot puts the file into the person's chat
     if (partsOf(parse(row.meta, {}))) fail(409, "split_file");  // imported files over 20 MB are kept in 19 MB pieces: they can only be downloaded whole
     const music = row.kind === "music" && !/ogg/.test(row.mime || "");
@@ -554,13 +576,19 @@ async function drive(request, env, ctx, u, seg, M, url) {
 }
 
 // Sends a file to Telegram without holding it in memory: the browser's upload flows straight through.
-async function sendStream(env, chatId, field, name, mime, size, body) {
+// [thumb] (a small JPEG) becomes the file's preview in Telegram and YanOS: Telegram does not make one from a song's cover.
+async function sendStream(env, chatId, field, name, mime, size, body, thumb = null) {
   const boundary = "yanos" + rand(20);
   const safe = name.replace(/["\r\n]/g, "_");
   const part = (k, v) => `--${boundary}\r\nContent-Disposition: form-data; name="${k}"\r\n\r\n${v}\r\n`;
-  const head = enc.encode(part("chat_id", String(chatId)) + part("disable_notification", "true") +
-    (field === "document" ? part("disable_content_type_detection", "true") : "") +
-    `--${boundary}\r\nContent-Disposition: form-data; name="${field}"; filename="${safe}"\r\nContent-Type: ${mime || "application/octet-stream"}\r\n\r\n`);
+  const cover = thumb
+    ? concat(enc.encode(part("thumbnail", "attach://cover") + `--${boundary}\r\nContent-Disposition: form-data; name="cover"; filename="cover.jpg"\r\nContent-Type: image/jpeg\r\n\r\n`), thumb, enc.encode("\r\n"))
+    : new Uint8Array(0);
+  const head = concat(
+    enc.encode(part("chat_id", String(chatId)) + part("disable_notification", "true") + (field === "document" ? part("disable_content_type_detection", "true") : "")),
+    cover,
+    enc.encode(`--${boundary}\r\nContent-Disposition: form-data; name="${field}"; filename="${safe}"\r\nContent-Type: ${mime || "application/octet-stream"}\r\n\r\n`),
+  );
   const tail = enc.encode(`\r\n--${boundary}--\r\n`);
   const { readable, writable } = new FixedLengthStream(head.length + size + tail.length);
   const pump = (async () => {
@@ -579,6 +607,38 @@ async function sendStream(env, chatId, field, name, mime, size, body) {
   const j = await res.json().catch(() => ({ ok: false }));
   if (!j.ok) fail(502, j.error_code === 413 ? "too_big" : "telegram");
   return j.result;
+}
+
+// The app may put a cover in front of the file: x-thumb-size bytes of JPEG (at most 200 KB, as Telegram wants),
+// then the file itself. Returns the cover, the rest of the body, and the file's own size.
+async function takeThumb(request, size) {
+  const n = Number(request.headers.get("x-thumb-size") || 0);
+  if (!n) return { thumb: null, body: request.body, size };
+  if (!Number.isInteger(n) || n < 4 || n > 200 * 1024 || n >= size) fail(400, "bad_thumb");
+  const reader = request.body.getReader();
+  const thumb = new Uint8Array(n);
+  let got = 0, rest = null;
+  while (got < n) {
+    const { done, value } = await reader.read();
+    if (done) fail(400, "bad_thumb");
+    const take = Math.min(n - got, value.length);
+    thumb.set(value.subarray(0, take), got);
+    got += take;
+    if (take < value.length) rest = value.subarray(take);
+  }
+  const isJpeg = thumb[0] === 0xff && thumb[1] === 0xd8;
+  const body = new ReadableStream({
+    start(c) { if (rest) c.enqueue(rest); },
+    async pull(c) { const { done, value } = await reader.read(); if (done) c.close(); else c.enqueue(value); },
+    cancel(why) { return reader.cancel(why); },
+  });
+  return { thumb: isJpeg ? thumb : null, body, size: size - n };
+}
+function concat(...parts) {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
 }
 
 // Download a Drive file through a signed link: /dl/<id>/<name>?e=<expires>&t=<thumb>&s=<signature>
