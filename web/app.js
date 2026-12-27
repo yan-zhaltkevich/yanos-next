@@ -6,7 +6,7 @@ import EN from "./lang/en.js";
 const CFG = {
   firebase: {
     apiKey: "AIzaSyDamXA7n6E4HM49daX11tFQ-8fAmP8MMXQ",   // a public key: it names the project, it grants nothing
-    authDomain: "yanos-app.firebaseapp.com",
+    authDomain: "yanos-app.web.app",
     projectId: "yanos-app",
     appId: "1:1009404588334:web:f516e079be4cb92f340abf",
     messagingSenderId: "1009404588334",
@@ -16,7 +16,7 @@ const CFG = {
   repo: "https://github.com/yan-zhaltkevich/yanos-next",
   site: "https://yanos-os.web.app",
   bot: "yan_os_bot",
-  version: "2.2.0",
+  version: "2.2.1",
 };
 const FB = "https://www.gstatic.com/firebasejs/13.5.1/";
 const MB = 1024 * 1024;
