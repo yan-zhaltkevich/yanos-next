@@ -1,4 +1,4 @@
-// YanOS apps — a Cloudflare Worker that serves the apps people upload.
+// YanOS apps: a Cloudflare Worker that serves the apps people upload.
 //
 // /a/<slug>/<version>/<path>  a file of an app, from KV (app/<slug>/<version>/<path>)
 // /_yanos/sdk.js              the YanOS SDK for apps

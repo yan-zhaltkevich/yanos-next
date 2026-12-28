@@ -1,5 +1,5 @@
 // YanOS service worker: the app opens without a network; fresh files win whenever the network is there.
-const CACHE = "yanos-2.1.0";
+const CACHE = "yanos-2.2.1";
 const SHELL = ["/", "/index.html", "/app.css", "/app.js", "/manifest.webmanifest", "/icons/icon.svg", "/icons/icon-192.png", "/icons/icon-512.png",
   ...["en", "ru", "uk", "pl", "de", "es", "zh"].map((l) => `/lang/${l}.js`)];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });

@@ -1,7 +1,7 @@
 {
   "name": "YanOS",
   "short_name": "YanOS",
-  "description": "Your files, music and apps — one system on every screen. A drive and music player built on Telegram, and an App Store with nothing to install.",
+  "description": "Your files, music and apps: one system on every screen. A drive and music player built on Telegram, and an App Store with nothing to install.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

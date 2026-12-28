@@ -5,7 +5,7 @@ Thanks for wanting to help. Ideas, bug reports and pull requests are all welcome
 ## Ideas and bugs
 
 Open an [issue](https://github.com/yan-zhaltkevich/yanos-next/issues/new/choose). For a bug, say what you did, what you expected,
-what happened instead, and on which device and browser. Screenshots help — just keep personal data out of them.
+what happened instead, and on which device and browser. Screenshots help, just keep personal data out of them.
 
 ## Pull requests
 
@@ -13,7 +13,7 @@ what happened instead, and on which device and browser. Screenshots help — jus
 2. Run the app locally: `python3 -m http.server 8751 --directory web`, then open `http://localhost:8751/?demo`.
    Demo mode shows made-up data and needs no account; `?demo=notg` and `?demo=out` show the other states.
 3. Check it on a phone-sized window and a computer-sized one, in the light and the dark theme, and in at least two languages (`&lang=de`, `&lang=zh`…).
-4. New texts go into `web/lang/en.js` and every other file in `web/lang/` — seven languages, the same keys in each. A text missing from a language falls back to English.
+4. New texts go into `web/lang/en.js` and every other file in `web/lang/`: seven languages, the same keys in each. A text missing from a language falls back to English.
 5. Check the JavaScript: `node --check web/app.js && node --check worker/src/api.js && node --check worker/src/apps.js`.
 6. Describe what changed and why, with a screenshot for anything visible.
 

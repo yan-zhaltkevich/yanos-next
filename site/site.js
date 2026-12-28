@@ -47,8 +47,19 @@
     for (const el of document.querySelectorAll("[data-shot]")) el.src = `/img/${el.dataset.shot}-${l}.jpg`;
     root.lang = l === "zh" ? "zh-Hans" : l;
     if (T.title) document.title = T.title;
-    const sel = document.getElementById("lang");
-    if (sel) { sel.value = l; sel.setAttribute("aria-label", T.lang || "Language"); sel.parentElement.title = T.lang || "Language"; }
+    const btn = document.getElementById("langbtn"), list = document.getElementById("langlist");
+    if (btn) {
+      const cur = list.querySelector(`[data-lang="${l}"]`);
+      document.getElementById("langname").textContent = cur ? cur.textContent : "English";
+      btn.setAttribute("aria-label", T.lang || "Language"); list.setAttribute("aria-label", T.lang || "Language");
+      for (const o of list.querySelectorAll("[data-lang]")) {
+        const on = o.dataset.lang === l;
+        o.setAttribute("aria-selected", on);
+        const mark = o.querySelector("svg");
+        if (on && !mark) o.insertAdjacentHTML("beforeend", '<svg class="i" aria-hidden="true"><use href="#check"/></svg>');
+        if (!on && mark) mark.remove();
+      }
+    }
     themeButton(); refreshDemo();
     root.classList.remove("wait");
   }
@@ -63,7 +74,24 @@
       box.querySelector(".demo-frame").appendChild(f);
       f.addEventListener("load", () => box.classList.add("live"), { once: true });
     };
-    document.getElementById("lang").addEventListener("change", (e) => { store.set("yanos.site.lang", e.target.value); apply(e.target.value); });
+    // The language menu is the site's own, not the system list: it looks the same on every phone and computer.
+    const btn = document.getElementById("langbtn"), list = document.getElementById("langlist");
+    const openMenu = (on) => {
+      list.hidden = !on; btn.setAttribute("aria-expanded", on);
+      if (on) (list.querySelector('[aria-selected="true"]') || list.querySelector("button")).focus();
+    };
+    btn.addEventListener("click", () => openMenu(list.hidden));
+    list.addEventListener("click", (e) => {
+      const o = e.target.closest("[data-lang]");
+      if (!o) return;
+      store.set("yanos.site.lang", o.dataset.lang); apply(o.dataset.lang); openMenu(false); btn.focus();
+    });
+    list.addEventListener("keydown", (e) => {
+      const items = [...list.querySelectorAll("button")], i = items.indexOf(document.activeElement);
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus(); }
+    });
+    document.addEventListener("pointerdown", (e) => { if (!list.hidden && !e.target.closest(".langmenu")) openMenu(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !list.hidden) { openMenu(false); btn.focus(); } });
     document.addEventListener("click", (e) => {
       if (e.target.closest("#theme")) {
         theme = { auto: "light", light: "dark", dark: "auto" }[theme];

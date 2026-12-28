@@ -27,12 +27,12 @@ and one Google account for all of it.
 
 ## Highlights
 
-- **Drive in your Telegram.** Files live in the user's private chat with the YanOS bot; YanOS shows them as a real drive — folders, search, previews, rename, move. Anything sent to the bot from any Telegram app appears in Drive a moment later.
+- **Drive in your Telegram.** Files live in the user's private chat with the YanOS bot; YanOS shows them as a real drive with folders, search, previews, rename and move. Anything sent to the bot from any Telegram app appears in Drive a moment later.
 - **Music.** Songs from the same chat, a full player with shuffle and repeat, a mini player and lock-screen controls (Media Session).
 - **App Store.** Editors' picks, categories, search, a personal *My collection* synced across devices, and a page for every app with screenshots or a live miniature, version, size and where it works best. Any app opens in a window or full screen.
 - **Apps in sealed boxes.** An app is a small website in a ZIP. Anyone signed in can publish one from the Developer screen. Apps run on a separate origin in a sandboxed frame and never see files, tokens or accounts.
 - **Google sign-in, Telegram when you want it.** Nothing opens without a Google account. Telegram is linked later in Settings; Drive and Music show a lock until it is.
-- **Seven languages.** English, Русский, Українська, Polski, Deutsch, Español, 简体中文 — picked from the device, switchable any time, passed on to every app; the bot answers in the same language.
+- **Seven languages.** English, Русский, Українська, Polski, Deutsch, Español, 简体中文. Picked from the device, switchable any time, passed on to every app; the bot answers in the same language.
 - **Liquid-glass design.** A glass tab bar you can scrub with one finger, a side rail on larger screens, light and dark themes, five accent colours.
 - **Installable and self-updating.** A Progressive Web App for iOS, iPadOS, Android, macOS, Windows and Linux, with step-by-step install help for each device and *Settings → Updates* to check for and load a new version.
 - **admin+.** The owner sees who signed up, can block accounts, and can feature, hide, limit or delete any app.
@@ -62,8 +62,8 @@ Serverless end to end, with no build step and no framework: plain JavaScript mod
 | `web/` | The app: `index.html`, `app.js` (all screens), `lang/` (seven languages), `app.css`, service worker, manifest, icons |
 | `worker/` | Two Cloudflare Workers: `src/api.js` (API, bot webhook, downloads), `src/apps.js` (serves apps and the SDK), `schema.sql` (D1) |
 | `site/` | The website at yanos-os.web.app, with a live demo |
-| `tools/` | `seed-app.mjs` — pre-install an app from a folder |
-| `docs/` | [`APPS.md`](docs/APPS.md) — how to make an app; screenshots |
+| `tools/` | `seed-app.mjs`: pre-install an app from a folder |
+| `docs/` | [`APPS.md`](docs/APPS.md): how to make an app; screenshots |
 
 ### Security model
 
@@ -111,11 +111,11 @@ You need a Firebase project, a Cloudflare account and a Telegram bot from [@BotF
    The website in `site/` is optional; it deploys the same way as the `site` target of its own Firebase project.
 5. **Releasing an update.** Raise the version in `web/version.json`, `CFG.version` in `web/app.js` and `CACHE` in `web/sw.js`, and deploy. Installed copies notice the new version by themselves; people can also load it from *Settings → Updates*.
 
-To work on the app locally, serve `web/` (for example `python3 -m http.server 8751 --directory web`) and open `http://localhost:8751/?demo` — demo mode shows made-up data without signing in. `?demo=notg` shows the "link Telegram" screens, `?demo=out` the sign-in screen; add `&dark`, `&lang=de` or `#apps` to jump straight to a theme, a language or a screen.
+To work on the app locally, serve `web/` (for example `python3 -m http.server 8751 --directory web`) and open `http://localhost:8751/?demo`. Demo mode shows made-up data without signing in. `?demo=notg` shows the "link Telegram" screens, `?demo=out` the sign-in screen; add `&dark`, `&lang=de` or `#apps` to jump straight to a theme, a language or a screen.
 
 ## Contributing
 
-Ideas, bug reports and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Want to add something for everyone without touching the core? [Make an app](docs/APPS.md).
+Ideas, bug reports and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). Want to add something for everyone without touching the core? [Make an app](docs/APPS.md).
 
 ## License
 
